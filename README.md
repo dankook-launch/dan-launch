@@ -52,11 +52,11 @@ npm run dev
 ## 협업 규칙
 
 ### 브랜치·커밋·PR
-- `main`은 보호 브랜치. 직접 push 금지.
+- 작업은 브랜치에서 하고 PR로 `main`에 합친다. 리뷰 승인은 필수가 아니며 **본인이 직접 squash merge** 해도 된다.
 - 브랜치명: `feat/{역할}-{기능ID}-설명` (예: `feat/B-03-pledge`)
 - 커밋: `[B-03] 후원 API·확인 화면`
-- PR은 **다른 1명 이상 리뷰** 후 **squash merge**. `common/`, `shared/`, `app/` 변경 PR은 **전원 리뷰**.
-- CI(백엔드 테스트 + 프론트 `npm run build` + `npm run lint`) 통과 필수.
+- CODEOWNERS로 담당자가 리뷰어로 자동 지정된다. `common/`, `shared/`, `app/` 변경 PR은 머지 전에 팀 채팅방에 한 번 공유한다.
+- CI(백엔드 테스트 + 프론트 `npm run build` + `npm run lint`)가 통과한 뒤 머지한다.
 
 ### 소유권
 - 자기 소유 테이블만 INSERT/UPDATE/DELETE. 남의 테이블 변경은 그 주인의 포트 인터페이스(`common/port`) 호출. 읽기 전용 SELECT 조인은 자유.
