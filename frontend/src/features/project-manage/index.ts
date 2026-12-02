@@ -1,0 +1,1 @@
+export { projectManageRoutes } from './routes';

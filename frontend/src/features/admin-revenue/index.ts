@@ -1,0 +1,1 @@
+export { adminRevenueRoutes } from './routes';

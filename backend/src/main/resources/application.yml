@@ -1,0 +1,37 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/launch
+    username: ${DB_USER:launch}
+    password: ${DB_PASSWORD:launch}
+    hikari:
+      maximum-pool-size: 10
+      connection-init-sql: SET lock_timeout = '5s'
+  flyway:
+    out-of-order: true          # 역할별 번호대 병합 순서가 섞여도 적용
+  jackson:
+    time-zone: Asia/Seoul
+    serialization:
+      write-dates-as-timestamps: false   # OffsetDateTime → "2026-12-02T16:04:00+09:00"
+server:
+  servlet:
+    session:
+      timeout: 60m
+      cookie:
+        same-site: lax
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+app:
+  reg-fee: 10000
+  default-fee-rate: 0.0600
+  scheduler:
+    enabled: true               # 테스트에서는 false
+    delay-ms: 60000             # 요구사항 3.4: 1분 주기
+  admin:
+    email: ${ADMIN_EMAIL:admin@dankook.ac.kr}
+    password: ${ADMIN_PASSWORD:admin1234!}
+  mail:
+    mock-fail-marker: "+fail"   # 수신 이메일에 이 문자열이 있으면 1회차 모의 발송 실패
+logging:
+  level:
+    kr.ac.dankook.launch: DEBUG
