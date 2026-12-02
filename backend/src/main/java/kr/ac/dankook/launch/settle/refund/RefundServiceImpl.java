@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Phase 0 초안. 공통 6.3 포트를 그대로 구현한다.
+ * 공통 6.3 포트를 구현한다. 잔액 변경은 C의 LedgerService에 위임한다.
  * 호출자는 권한·상태 검사와 project/review/pledge/benefit 선행 잠금을 수행해야 한다.
  * 새 환불만 생성하며, 이미 등록된 PENDING/FAILED 환불 재실행은 배치의 별도 경로다.
  */

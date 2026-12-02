@@ -1,48 +1,56 @@
 # D 작업 진행 기록
 
-갱신: 2026-12-02. 작업 브랜치: `feat/D-03-refund-draft`.
-착수 기준: `origin/main`의 `810fc507a35858837a67203d337b71b196b8ff22` (fetch 후 확인).
+갱신: 2026-12-02. 작업 브랜치: `feat/D-01-phase1-closing`.
+착수 기준: fetch로 확인한 `origin/main`의 `5a9c155` (PR #22 머지).
 
 ## 현재 결과
 
-**Phase 0 / #4의 로컬 초안 산출물 준비 완료. 컴파일·실행·DB 연동은 미검증.**
-GitHub 이슈 종료·PR·푸시·팀 메시지 전송은 하지 않았다. Phase 1이나 D 전체 완료를 의미하지 않는다.
+**Phase 1 / #8에서 독립적으로 가능한 환불 Bean 교체·마감 판정·대상 생성·스케줄러를 구현하고 로컬 검증했다. 실제 금전 처리 및 A/B 업무 연동은 대기 중이다.**
+Phase 0 초안은 PR #22로 main에 반영되어 #4가 닫혔다. 이번 Phase 1 작업은 로컬 브랜치에만 저장하며 원격 이슈 수정·푸시·PR은 하지 않는다. #8 전체 완료를 의미하지 않는다.
 
-| #4 작업 | 결과 | 근거 |
-|---|---|---|
-| 공통 6.3 RefundService 계약 확인 | 완료 | d-phase0-refund-design.md 1절, 공통 포트 그대로 구현 |
-| settle/refund 구현 초안 | 작성 완료, 컴파일 전 | RefundServiceImpl, RefundRepository, RefundPayment |
-| 공통 7.6 실패 기록 설계 | 완료 | d-phase0-refund-design.md 3~4절; 즉시 환불과 배치 실패 기록 구분 |
+| 작업 | 결과 |
+|---|---|
+| TemporaryRefundService 교체 | 삭제 완료. 실제 RefundServiceImpl Bean 1개 및 MANDATORY 검증 |
+| 프로젝트별 마감 | 후보 최대 50개, DB 시각·FOR UPDATE 재확인, PAID 합계·보관 잔액 비교, 확정 금액·상태·시각 저장 |
+| 성공 정산 생성 | PENDING 정산·포함 결제 상세, BigDecimal FLOOR 수수료, 상세 합계 불일치 전체 롤백 |
+| 실패 환불 등록 | PAID 후원 결제만 PENDING/FUNDING_FAILED, payment별 중복 방지, 후원 0건 처리 |
+| 실패 처리 | 프로젝트별 독립 트랜잭션, 롤백 이후 REQUIRES_NEW 실패 job, 다음 프로젝트 계속 처리·다음 주기 재시도 |
+| 스케줄러 | 공통 주기 설정 사용, 테스트 프로필 비활성화 확인. 환불·정산 지급 배치는 Phase 2 연결 예정 |
+| 보고서 근거 | `docs/physical-design/d-phase1-closing.md`에 SQL·트랜잭션·동시성·검증 한계 기록 |
 
-추가 준비: AGENTS.md, 저장소 내 실행계획, FaultInjector/기본 구현, 환불 오류 코드, Mockito 단위 테스트 10개.
-
-## 검증 결과
+## 실제 실행한 검증
 
 | 항목 | 결과 및 한계 |
 |---|---|
-| Java 21 문법 파싱 | main 6개 + test 1개, 총 7개 파일 통과. 로컬 JDK 25의 javac parser에 --release 21 사용. 타입 해석·컴파일 아님 |
-| 원문 계약 정적 대조 | RefundService 메서드·MANDATORY·원납부자·반환 사유·SQL 컬럼·오류 이름·원장 호출 확인 |
-| 작성한 단위 테스트 | 10개, **실행 안 함**. 원납부자, 후원 지갑, 입력/관계/결제 유형, 중복/기타 DB 오류, 원장 실패·고장 주입 검사 |
-| Gradle 컴파일/JUnit | **미실행**: backend Gradle wrapper/build 및 A의 common 코드가 아직 없음 |
-| PostgreSQL 트랜잭션·동시성 | **미실행**: V1 실행 환경·C 구현·통합 테스트 기반이 아직 없음 |
-| 프론트 build/lint | **미실행**: 프론트 골격이 없고 이번 Phase는 UI 변경 없음 |
-| IC-1~IC-4·브라우저 시연 | **미실행**: 서비스 미통합 |
+| 백엔드 `bash gradlew test --console=plain` | **26개 통과, 실패·스킵 0**. 기존 PhaseZero 5 + 환불 Mockito 10 + 새 D PostgreSQL 통합 11 |
+| 새 PostgreSQL 16 통합 테스트 | 성공 180,000원, 정확한 목표·수수료 버림, 취소/환불 후원 제외, 0건 실패, 마감 전 제외, 중복/동시 판정, FOR SHARE 대기, 잔액 불일치·실패 후 재시도, 상세 불일치 롤백, Bean 단일성·트랜잭션 강제, 실제 UNIQUE 오류, 임시 Ledger 실패 시 호출자까지 롤백 |
+| 프론트 `npm run build` | 통과. 기존 의존성 zod의 주석 위치 경고만 발생 |
+| 프론트 `npm run lint` | 통과 |
+| `git diff --check` | 통과 |
+| 실제 지갑 반환 성공·원장 적재·후속 실패 롤백 | **미검증**: C LedgerService가 임시 구현. 기존 Mockito 성공 검증과 구분 |
+| 전체 TS-04 | **미검증**: B의 실제 후원·취소 API 없음. SQL로 FOR SHARE와 마감 FOR UPDATE의 경합만 검증 |
+| IC-1~IC-4 및 브라우저 시연 | **서비스 통합 미검증**. 기존 PhaseZero 테스트의 초기 데이터 IC 검사는 통과했지만 D SQL fixture는 원장 없이 잔액을 준비하므로 금융 정합성 증거로 사용하지 않음 |
+| 스케줄러 1분 이내 판정 성능 | **미검증**: 설정·진입점 구현과 실제 지연 보장은 별개 |
 
-## 초안의 구현 경계
+실행 환경: 임시 폴더에 Temurin Java 21.0.13.1 및 Gradle 8.14.3 캐시를 준비하고 Docker Desktop을 시작했다. 시스템 기본 Java는 변경하지 않았다. JDK 경로는 `/tmp/dan-launch-phase1-tooling/java-home.txt`, Gradle 캐시는 `/tmp/dan-launch-phase1-tooling/gradle`에 있다. 임시 경로가 삭제되면 Java 21을 별도로 준비해야 한다.
 
-- 즉시 환불은 새 환불 등록용이다. 이미 생성한 PENDING/FAILED 환불의 재실행 서비스는 Phase 2에 구현한다.
-- 실제 지갑/원장 동작을 D 코드로 대체하지 않았다. C 포트에 위임한다.
-- common 포트·V1·빌드·CI·프론트 공용 파일 및 기존 원문은 수정하지 않았다.
-- A의 임시 RefundService Bean은 아직 없어 제거하지 않았다. 실제 연결 시 중복 Bean 확인 및 교체 필요.
-- 단위 테스트는 Spring 프록시를 거치지 않는다. 통합 테스트에서 MANDATORY·실제 롤백을 검증해야 한다.
-- 원장 실패 후 반환되지 않은 refund_id에 실패 행을 남기지 않는다. 즉시 환불 실패는 호출자 전체 롤백, 기존 배치 대상 실패만 별도 트랜잭션으로 기록한다.
+프론트는 잠금 파일 기준 npm ci 후 기존 Node 25.8.1에서 build/lint를 실행했다. npm이 Vitest의 Node 지원 범위 경고를 출력했으며 이번 프론트 테스트는 실행하지 않았다. UI 코드 변경은 없다.
 
-## 다음 작업 — Phase 1 / #8
+## 변경 경계와 인계
 
-1. 최신 원격 상태를 확인하고 A #1 골격·C #7 서비스·A #5 Fixtures 준비 상태 갱신.
-2. 실제 common 코드와 초안의 시그니처 대조, Java 21 환경에서 컴파일 및 단위 테스트 실행.
-3. 임시 RefundService가 존재하면 교체. PostgreSQL에서 실제 반환·중복·실패·호출자 후속 실패 롤백 검증.
-4. A/B 호출부 연결과 RefundService 인계 커밋 준비.
-5. 마감 판정·정산/환불 대상 생성·마감 스케줄러 구현, TS-04 준비.
+- 지갑·원장 운영 구현, V1, 빌드·CI, 공통 포트, 프론트 공용 코드를 수정하지 않았다. common 변경은 지침 D.2가 명시한 임시 RefundService 제거뿐이다.
+- A/C 공용 Fixtures·IntegrationTestSupport가 없어 D 테스트에 한정한 SQL fixture 및 전용 Testcontainers를 사용했다. 공용 지원이 머지되면 이관한다.
+- A/B는 기존 RefundService 포트를 트랜잭션 안에서 호출하면 된다. 선행 권한·상태 검사와 project/review/pledge/benefit 잠금은 호출자 책임이다. 성공적인 금액 반환은 C LedgerService 제공 후 검증해야 한다.
+- C 임시 Ledger는 여전히 UnsupportedOperationException을 던진다. 즉시 환불 호출은 전체 롤백되며 실제 성공으로 처리되지 않는다.
+- 실패 job 상세 사유는 서비스 로그에 기록한다. V1 job에는 사유 컬럼이 없어 스키마를 임의로 추가하지 않았다.
+- CLOSE 완료와 환불·정산 지급 완료는 별개다. 생성된 PENDING 대상은 아직 자동 지급되지 않는다.
+- 기존 미추적 `issue-4-update-draft.md`, `phase0-pr-body.md`, `phase1-readiness.md`는 이번 변경에 포함하지 않는다.
 
-남은 정책 결정은 d-execution-plan.md의 Q1~Q8을 참조한다. 리워드 정책은 현재 환불 초안과 독립적이다. 리뷰 규칙 차이는 로컬 구현을 막지 않으며 머지 전에 확인한다.
+## 다음 작업
+
+1. C #7의 실제 Ledger/Wallet 및 테스트 지원이 머지되면 즉시 환불의 원납부자 잔액·원장·중복 지급·호출자 후속 실패 롤백을 실제 DB에서 검증한다.
+2. A/B 호출부가 준비되면 반려·취소와 RefundService를 연결하고 전체 TS-04(진행 중 후원 포함, 마감 후 신규 후원·취소 거부)를 검증한다.
+3. Phase 2 / #12에서 건별 환불 실행·실패 재실행, 정산 moveAll 지급, 운영 API를 구현하고 스케줄러에 연결한다.
+4. 이후 IC-1~IC-4, 통합 시나리오, UI·브라우저 시연을 수행한다. #8은 실제 연동 대기 항목을 구분해 관리한다.
+
+정책 결정은 `d-execution-plan.md` Q1~Q8을 참조한다. 머지 전 common 변경 공유는 README 협업 규칙에 따른다. 사용자 지시 없이 팀 메시지를 보내지 않았다.

@@ -47,11 +47,11 @@
 
 ### 1단계 — 공통 즉시 환불 서비스 (원문 Phase 1 최우선)
 
-- [ ] RefundServiceImpl, SettleErrorCode, FaultInjector 및 기본 구현 작성.
-- [ ] 원결제 존재, 결제 유형과 환불 사유 조합, 환불 금액 검증.
+- [x] RefundServiceImpl, SettleErrorCode, FaultInjector 및 기본 구현 작성.
+- [x] 원결제 존재, 결제 유형과 환불 사유 조합, 환불 금액 검증.
 - [ ] REG_FEE는 플랫폼→원납부자, PLEDGE는 보관 지갑→원납부자로 반환.
 - [ ] MANDATORY로 호출자 트랜잭션에 참여. refund 생성·원장 이동·DONE 처리가 함께 성공하거나 롤백.
-- [ ] 중복 원결제 환불은 ALREADY_REFUNDED. 취소의 pledge 상태 변경은 B가 담당.
+- [x] 중복 원결제 환불은 ALREADY_REFUNDED. 취소의 pledge 상태 변경은 B가 담당.
 - [ ] 원납부자 반환·중복 오류·원장 실패 전체 롤백을 검증하고 A/B 호출 경로와 연결.
 - [ ] 실제 구현 준비 후 D.2의 임시 구현 교체를 확인해 인계 가능한 커밋 준비.
 
@@ -59,12 +59,12 @@
 
 ### 2단계 — 마감 판정과 후속 작업 생성 (원문 Phase 1)
 
-- [ ] 종료된 ONGOING 후보 조회, 프로젝트별 트랜잭션 및 FOR UPDATE 재확인.
+- [x] 종료된 ONGOING 후보 조회, 프로젝트별 트랜잭션 및 FOR UPDATE 재확인.
 - [ ] 진행 중 후원·취소가 커밋된 후 PAID 금액 합산, 보관 지갑 잔액 일치 검사.
-- [ ] status·confirmed_amount·judged_at을 원자적으로 확정.
-- [ ] 성공이면 settlement와 settlement_item 생성(D-05), 실패이면 환불 대상 생성(D-02).
-- [ ] CLOSE job 성공 기록, 판정 실패 시 롤백 후 실패 job 기록. 다음 주기 재시도.
-- [ ] 후원 0건·목표와 정확히 일치·중복 판정·잔액 불일치 검증.
+- [x] status·confirmed_amount·judged_at을 원자적으로 확정.
+- [x] 성공이면 settlement와 settlement_item 생성(D-05), 실패이면 환불 대상 생성(D-02).
+- [x] CLOSE job 성공 기록, 판정 실패 시 롤백 후 실패 job 기록. 다음 주기 재시도.
+- [x] 후원 0건·목표와 정확히 일치·중복 판정·잔액 불일치 검증.
 - [ ] TS-04를 B와 연결. 테스트는 동기화 도구로 후원 잠금이 마감 시점까지 유지됐음을 확인한다.
 - [ ] #8에 맞춰 마감 스케줄러의 실행 진입점·주기·테스트 비활성화를 이 단계에서 구현·검증한다. 후속 환불·정산 배치의 실제 연결은 3~4단계에서 완성하며 빈 구현을 완료로 처리하지 않는다.
 
@@ -239,3 +239,8 @@ D.4 API 대조 목록(프로젝트 경로의 기본 접두어는 `/api/manage/pr
 ## 7. 다음 실행 단위
 
 Phase 0 / #4의 AGENTS.md·계약 확인·구현 초안·실패 기록 설계는 준비했다. 다음 작업은 Phase 1 / #8이며, A/C 선행 코드와 초안을 연결해 컴파일·테스트하고 마감 판정으로 진행한다. 실제 검증 결과와 변경 사항은 `d-progress.md`에 기록한다. 원격 이슈 완료 여부와 로컬 산출물 완료 여부를 구분한다.
+
+
+### 2026-12-02 Phase 1 로컬 구현 갱신
+
+`5a9c155`에서 `feat/D-01-phase1-closing` 생성. 임시 RefundService 교체 및 마감·대상 생성·스케줄러 구현. 백엔드 26개(새 PostgreSQL 통합 11개 포함), 프론트 build/lint 통과. 실제 금융 서비스와 A/B 통합은 미완료로 유지한다. FOR SHARE 검증은 D 전용 SQL fixture 기반이며 전체 TS-04가 아니다. 체크하지 않은 복합 항목은 일부 구현됐더라도 실제 연동 완료까지 보류한다. 최신 상세 결과는 `d-progress.md` 참조.
