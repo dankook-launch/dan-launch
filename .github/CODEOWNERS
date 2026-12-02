@@ -1,0 +1,84 @@
+# 공통 개발 표준 3장 "저장소 구조와 파일 소유권" 기준
+# A = @sewoong02 (박세웅), B = @donggyu-kang (강동규), C = @moon4528 (문형주), D = @uchanni (정유찬)
+# 뒤에 나오는 규칙이 우선한다.
+
+# 기본: A (README, docker-compose.yml 등 루트 파일)
+*                                   @sewoong02
+
+# 문서
+/docs/                              @sewoong02 @donggyu-kang @moon4528 @uchanni
+
+# C: 배포·CI
+/Dockerfile                         @moon4528
+/docker-compose.prod.yml            @moon4528
+/scripts/                           @moon4528
+/.github/workflows/                 @moon4528
+/ops/db-roles.sql                   @moon4528
+
+# D: 백업·복구
+/ops/backup.sh                      @uchanni
+/ops/restore.md                     @uchanni
+
+# 백엔드 빌드 설정 (A)
+/backend/build.gradle               @sewoong02
+/backend/settings.gradle            @sewoong02
+/backend/src/main/resources/application.yml  @sewoong02
+
+# 백엔드 공통 — 변경은 전원 리뷰
+/backend/src/main/java/kr/ac/dankook/launch/common/  @sewoong02 @donggyu-kang @moon4528 @uchanni
+/backend/src/main/resources/db/migration/V1__baseline.sql  @sewoong02 @donggyu-kang @moon4528 @uchanni
+
+# 백엔드 역할별 패키지
+/backend/src/main/java/kr/ac/dankook/launch/member/  @sewoong02
+/backend/src/main/java/kr/ac/dankook/launch/team/    @sewoong02
+/backend/src/main/java/kr/ac/dankook/launch/project/ @sewoong02
+/backend/src/main/java/kr/ac/dankook/launch/pledge/  @donggyu-kang
+/backend/src/main/java/kr/ac/dankook/launch/wallet/  @moon4528
+/backend/src/main/java/kr/ac/dankook/launch/settle/  @uchanni
+
+# 마이그레이션 번호대
+/backend/src/main/resources/db/migration/*__a_*   @sewoong02
+/backend/src/main/resources/db/migration/*__b_*   @donggyu-kang
+/backend/src/main/resources/db/migration/*__c_*   @moon4528
+/backend/src/main/resources/db/migration/*__d_*   @uchanni
+
+# 백엔드 테스트
+/backend/src/test/java/kr/ac/dankook/launch/support/  @moon4528 @sewoong02
+/backend/src/test/java/kr/ac/dankook/launch/member/   @sewoong02
+/backend/src/test/java/kr/ac/dankook/launch/team/     @sewoong02
+/backend/src/test/java/kr/ac/dankook/launch/project/  @sewoong02
+/backend/src/test/java/kr/ac/dankook/launch/pledge/   @donggyu-kang
+/backend/src/test/java/kr/ac/dankook/launch/wallet/   @moon4528
+/backend/src/test/java/kr/ac/dankook/launch/settle/   @uchanni
+
+# 프론트엔드 골격 (A)
+/frontend/                          @sewoong02
+/frontend/e2e/                      @moon4528
+
+# 프론트 공통 — 변경은 전원 리뷰
+/frontend/src/app/                  @sewoong02 @donggyu-kang @moon4528 @uchanni
+/frontend/src/shared/               @sewoong02 @donggyu-kang @moon4528 @uchanni
+
+# 프론트 feature
+/frontend/src/features/auth/            @sewoong02
+/frontend/src/features/team/            @sewoong02
+/frontend/src/features/project-manage/  @sewoong02
+/frontend/src/features/admin-review/    @sewoong02
+/frontend/src/features/explore/         @donggyu-kang
+/frontend/src/features/pledge/          @donggyu-kang
+/frontend/src/features/my-pledges/      @donggyu-kang
+/frontend/src/features/benefit/         @donggyu-kang
+/frontend/src/features/wallet/          @moon4528
+/frontend/src/features/admin-revenue/   @moon4528
+/frontend/src/features/rewards/         @uchanni
+/frontend/src/features/settlement/      @uchanni
+/frontend/src/features/admin-ops/       @uchanni
+
+# 물리적 설계서 (A 편집, 각자 원고)
+/docs/physical-design/              @sewoong02
+/docs/physical-design/*-b.md        @donggyu-kang
+/docs/physical-design/*-c.md        @moon4528
+/docs/physical-design/*-d.md        @uchanni
+
+# CODEOWNERS 자체
+/.github/CODEOWNERS                 @sewoong02 @donggyu-kang @moon4528 @uchanni
