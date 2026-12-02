@@ -1,0 +1,1 @@
+export { adminOpsRoutes } from './routes';

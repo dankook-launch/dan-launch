@@ -22,6 +22,9 @@
 
 ## 실행 방법 (개발)
 
+필수: **JDK 21**, **Node.js 22.12 이상(22 LTS 권장) + npm**, **Docker Desktop/Linux Docker**.
+명령은 저장소 루트에서 시작합니다. Windows에서는 `./gradlew` 대신 `./gradlew.bat`를 사용할 수 있습니다.
+
 ```bash
 # 1. 개발 DB (PostgreSQL 16)
 docker compose up -d
@@ -32,11 +35,51 @@ cd backend
 
 # 3. 프론트엔드 (http://localhost:5173, /api 는 8080으로 프록시)
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-배포: `docker compose -f docker-compose.prod.yml up -d --build` → `http://서버:8080` 하나로 프론트·API 동작.
+백엔드와 프론트는 각각 별도 터미널에서 실행합니다(`frontend`는 `backend`의 하위 폴더가 아닙니다).
+브라우저에서 `http://localhost:5173/signup`을 열면 회원가입 준비 화면이 표시됩니다.
+`http://localhost:5173/login`에서 개발 관리자 `admin@dankook.ac.kr` / `admin1234!`로 로그인할 수 있습니다.
+`ADMIN_EMAIL`, `ADMIN_PASSWORD` 환경변수로 초기 계정을 바꿀 수 있습니다. 이미 존재하는 회원의 비밀번호는 재시작 시 변경하지 않습니다.
+이 기본 비밀번호는 로컬 개발 전용이며 외부 공개 시 반드시 변경해야 합니다.
+
+Phase 0에는 관리자 로그인·로그아웃·현재 회원 API만 동작합니다. 회원가입 제출, 팀·프로젝트·후원·금융 기능은 후속 이슈에서 구현하며 화면에는 준비 상태를 표시합니다.
+`GET /api/auth/me`가 CSRF 쿠키를 발급하고, 로그인·로그아웃 후 재조회하여 토큰을 갱신합니다.
+API는 Vite의 `/api` 프록시를 사용하므로 프론트에 별도 API 주소나 CORS 설정이 필요하지 않습니다.
+
+### 검증
+
+```bash
+# frontend 디렉터리
+npm ci
+npm run lint
+npm test
+npm run build
+
+# backend 디렉터리 (Docker 엔진 실행 필요)
+./gradlew build
+```
+
+백엔드 테스트는 Testcontainers로 별도 PostgreSQL 16을 생성합니다. 개발 DB를 초기화하지 않습니다.
+Docker를 사용할 수 없으면 통합 테스트는 실패하며 자동으로 건너뛰지 않습니다.
+`backend/src/test/resources/integrity.sql`은 공통 문서 10장의 IC-1~IC-4이며 테스트에서 각각 0행을 확인합니다.
+테스트 결과: `backend/build/reports/tests/test/index.html`.
+
+프론트 빌드 후 `./gradlew bootJar`를 실행하면 `frontend/dist`가 jar에 포함됩니다.
+`java -jar backend/build/libs/dan-launch-0.0.1-SNAPSHOT.jar`로 실행하면 `http://localhost:8080`에서 SPA·API를 함께 제공합니다.
+Docker 배포용 `Dockerfile`과 `docker-compose.prod.yml`은 C의 후속 작업입니다.
+
+### Phase 0 공통 골격 인계
+
+- `backend/.../common/port`의 시그니처와 `V1__baseline.sql`은 공통 문서를 따릅니다. V1은 문서 SQL과 동일하며 변경하지 않습니다.
+- `common/port/temp/TemporaryWalletService`는 가입/관리자 초기화에 필요한 지갑 생성·조회만 제공합니다. C의 실제 구현 PR에서 삭제합니다.
+- `TemporaryPaymentService`, `TemporaryLedgerService`, `TemporaryIdempotencyService`, `TemporaryRefundService`는 미구현 호출 시 예외를 던집니다. C/D의 해당 구현 PR에서 삭제해 빈 충돌을 방지합니다.
+- `TeamAuthorization`은 계약만 제공하며 구현과 회원가입 API는 A Phase 1에서 연결합니다.
+- 모든 feature는 `routes.tsx`, `api.ts`, `index.ts`를 갖습니다. `benefit`은 프로젝트 편집 탭용이므로 독립 라우트 없이 빈 배열을 제공합니다.
+- 헤더의 `WalletBalanceChip`은 잔액을 표시하지 않는 준비 상태입니다. C가 실제 잔액 API와 연결합니다.
+- `.github/workflows/ci.yml`은 Phase 0 PR 검증을 위한 최소 CI입니다. 이후 CI·배포·E2E 확장은 C가 맡습니다.
 
 ## 역할 분담 (수직 분할: 각자 DB·API·화면까지)
 

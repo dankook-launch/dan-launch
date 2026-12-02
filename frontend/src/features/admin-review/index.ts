@@ -1,0 +1,1 @@
+export { adminReviewRoutes } from './routes';
