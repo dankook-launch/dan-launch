@@ -58,7 +58,7 @@ class PhaseZeroIntegrationTest {
     assertThat(
             jdbc.queryForObject(
                 "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND"
-                    + " table_name<>'flyway_schema_history'",
+                    + " table_name<>'flyway_schema_history' AND table_type='BASE TABLE'",
                 Integer.class))
         .isEqualTo(19);
     assertThat(
