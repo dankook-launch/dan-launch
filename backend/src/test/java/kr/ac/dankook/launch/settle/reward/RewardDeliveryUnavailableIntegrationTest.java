@@ -1,0 +1,30 @@
+package kr.ac.dankook.launch.settle.reward;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.util.Map;
+import kr.ac.dankook.launch.common.security.LoginMember;
+import kr.ac.dankook.launch.support.IntegrationTestSupport;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+
+class RewardDeliveryUnavailableIntegrationTest extends IntegrationTestSupport {
+    @Test void missingAImplementationRejectsAllMutationsWithoutRecords() throws Exception {
+        long before=count("SELECT count(*) FROM delivery",Map.of());
+        long logs=count("SELECT count(*) FROM email_log",Map.of());
+        var principal=new LoginMember(1,"test@test.local","test","USER","x");
+        var requests=java.util.List.of(
+                post("/api/manage/projects/1/rewards").contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"pledgeId\":1,\"minAmount\":1000,\"method\":\"EMAIL\",\"codeUrl\":\"code\"}"),
+                post("/api/manage/projects/1/rewards/1/resend"),
+                put("/api/manage/projects/1/rewards/1").contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"codeUrl\":\"code\",\"resend\":false}"));
+        for (var request:requests) mvc.perform(request.with(user(principal)).with(csrf()))
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("BUSY"));
+        assertThat(count("SELECT count(*) FROM delivery",Map.of())).isEqualTo(before);
+        assertThat(count("SELECT count(*) FROM email_log",Map.of())).isEqualTo(logs);
+    }
+}
