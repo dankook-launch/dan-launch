@@ -21,5 +21,7 @@ test('C02 충전 화면과 같은 키 재전송은 잔액을 한 번만 증가�
   expect((await replay.json()).replay).toBe(true);
   await page.reload();
   await expect(page.getByTestId('wallet-balance')).toHaveText(`${(initial + 30000).toLocaleString('ko-KR')}원`);
+  await expect(page.getByTestId('transfer-row').first()).toContainText('충전');
+  await expect(page.getByTestId('transfer-row').first()).toContainText(`${(initial + 30000).toLocaleString('ko-KR')}원`);
   await page.screenshot({ path: 'test-results/wallet.png', fullPage: true });
 });

@@ -6,6 +6,7 @@ import { ApiErrorException } from '@/shared/api/types';
 import { Button, Card, Field, Input, ErrorBox, Spinner } from '@/shared/ui';
 import { useToast } from '@/shared/ui/toastContext';
 import { chargeWallet, useWallet, walletKeys } from '../api';
+import { TransferHistory } from '../components/TransferHistory';
 
 export default function WalletPage() {
   const [params] = useSearchParams();
@@ -48,5 +49,6 @@ export default function WalletPage() {
       {charge.isError && <div className="mt-4"><ErrorBox error={charge.error} onRetry={retry ? () => charge.mutate(retry) : undefined} /></div>}
       {retry && <p className="mt-2 text-sm text-muted">처리 결과를 확인하지 못했습니다. 다시 시도하면 같은 요청으로 확인합니다.</p>}
     </Card>
+    <TransferHistory />
   </div>;
 }
