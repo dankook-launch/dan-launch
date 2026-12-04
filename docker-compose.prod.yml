@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: launch
       POSTGRES_USER: launch
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:-${DB_PASSWORD:?Set DB_PASSWORD}}
       TZ: Asia/Seoul
       PGTZ: Asia/Seoul
     volumes:
@@ -21,8 +21,10 @@ services:
       - "${APP_PORT:-8080}:8080"
     environment:
       DB_HOST: db
-      DB_USER: launch
+      DB_USER: ${DB_USER:-launch}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      SPRING_FLYWAY_USER: ${FLYWAY_USER:-launch}
+      SPRING_FLYWAY_PASSWORD: ${FLYWAY_PASSWORD:-${DB_PASSWORD:?Set DB_PASSWORD}}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@dankook.ac.kr}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
     depends_on:

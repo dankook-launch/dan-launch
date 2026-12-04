@@ -1,0 +1,12 @@
+
+name                                                     tests failures errors
+----                                                     ----- -------- ------
+kr.ac.dankook.launch.PhaseZeroIntegrationTest            5     0        0
+kr.ac.dankook.launch.pledge.BenefitCalculatorTest        8     0        0
+kr.ac.dankook.launch.pledge.PledgeIntegrationTest        15    0        0
+kr.ac.dankook.launch.settle.refund.RefundServiceImplTest 10    0        0
+kr.ac.dankook.launch.wallet.PortValidationTest           2     0        0
+kr.ac.dankook.launch.wallet.WalletIntegrationTest        8     0        0
+kr.ac.dankook.launch.wallet.WalletQueryIntegrationTest   5     0        0
+
+

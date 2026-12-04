@@ -1,0 +1,165 @@
+Pager usage is off.
+                                                       version                                                        
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.14 (Debian 16.14-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+   relname   |   reloptions    | heap_bytes | index_bytes | total_bytes 
+-------------+-----------------+------------+-------------+-------------
+ payment     |                 |    1925120 |     1843200 |     3801088
+ request_key |                 |    3137536 |     2482176 |     5652480
+ transfer    |                 |    2703360 |     3866624 |     6602752
+ wallet      | {fillfactor=80} |     688128 |      606208 |     1327104
+(4 rows)
+
+    name     | rows  | avg_row_bytes 
+-------------+-------+---------------
+ wallet      |  5201 |            56
+ payment     | 26200 |            69
+ transfer    | 29960 |            85
+ request_key | 28000 |           107
+(4 rows)
+
+         indexrelname          |  bytes  
+-------------------------------+---------
+ ix_payment_member_paid        |  499712
+ pk_payment                    |  606208
+ uq_payment_pledge             |  720896
+ ux_payment_reg_fee            |   16384
+ ix_request_key_member_created |  507904
+ pk_request_key                | 1974272
+ ix_transfer_from_wallet       |  901120
+ ix_transfer_to_wallet         | 1302528
+ pk_transfer                   |  688128
+ uq_transfer_payment           |  630784
+ uq_transfer_refund            |  327680
+ ux_transfer_settlement_type   |   16384
+ pk_wallet                     |  253952
+ uq_wallet_member              |  245760
+ uq_wallet_project             |   90112
+ ux_wallet_platform            |   16384
+(16 rows)
+
+C06: filtered member history (running sum before filter)
+                                                                                                                  QUERY PLAN                                                                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=76.20..76.21 rows=1 width=280) (actual time=0.692..0.699 rows=2 loops=1)
+   Buffers: shared hit=29
+   CTE my
+     ->  Index Scan using uq_wallet_member on wallet  (cost=0.28..8.30 rows=1 width=8) (actual time=0.036..0.037 rows=1 loops=1)
+           Index Cond: (member_id = 1)
+           Buffers: shared hit=6
+   ->  Sort  (cost=67.90..67.91 rows=1 width=280) (actual time=0.690..0.695 rows=2 loops=1)
+         Sort Key: r.transfer_id DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=29
+         ->  Nested Loop Left Join  (cost=63.77..67.89 rows=1 width=280) (actual time=0.610..0.620 rows=2 loops=1)
+               Buffers: shared hit=26
+               ->  Hash Right Join  (cost=63.62..67.42 rows=1 width=114) (actual time=0.586..0.595 rows=2 loops=1)
+                     Hash Cond: (st.settlement_id = r.settlement_id)
+                     Buffers: shared hit=26
+                     ->  Seq Scan on settlement st  (cost=0.00..3.30 rows=130 width=16) (actual time=0.009..0.021 rows=130 loops=1)
+                           Buffers: shared hit=2
+                     ->  Hash  (cost=63.61..63.61 rows=1 width=114) (actual time=0.522..0.526 rows=2 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=24
+                           ->  Nested Loop Left Join  (cost=46.64..63.61 rows=1 width=114) (actual time=0.484..0.518 rows=2 loops=1)
+                                 Buffers: shared hit=24
+                                 ->  Nested Loop Left Join  (cost=46.49..63.44 rows=1 width=108) (actual time=0.466..0.499 rows=2 loops=1)
+                                       Buffers: shared hit=24
+                                       ->  Nested Loop Left Join  (cost=46.21..63.12 rows=1 width=108) (actual time=0.444..0.475 rows=2 loops=1)
+                                             Buffers: shared hit=24
+                                             ->  Nested Loop Left Join  (cost=45.92..62.47 rows=1 width=100) (actual time=0.430..0.461 rows=2 loops=1)
+                                                   Buffers: shared hit=24
+                                                   ->  Nested Loop Left Join  (cost=45.64..54.16 rows=1 width=100) (actual time=0.419..0.448 rows=2 loops=1)
+                                                         Buffers: shared hit=24
+                                                         ->  Nested Loop Left Join  (cost=45.50..54.00 rows=1 width=94) (actual time=0.407..0.436 rows=2 loops=1)
+                                                               Buffers: shared hit=24
+                                                               ->  Nested Loop Left Join  (cost=45.21..53.68 rows=1 width=94) (actual time=0.380..0.406 rows=2 loops=1)
+                                                                     Buffers: shared hit=24
+                                                                     ->  Subquery Scan on r  (cost=44.92..45.37 rows=1 width=86) (actual time=0.304..0.321 rows=2 loops=1)
+                                                                           Filter: (((r.type)::text = 'CHARGE'::text) AND (r.occurred_at >= (CURRENT_DATE - 89)) AND (r.occurred_at < (CURRENT_DATE + 1)))
+                                                                           Rows Removed by Filter: 6
+                                                                           Buffers: shared hit=18
+                                                                           ->  WindowAgg  (cost=44.92..45.10 rows=10 width=86) (actual time=0.294..0.309 rows=8 loops=1)
+                                                                                 Buffers: shared hit=18
+                                                                                 ->  Sort  (cost=44.92..44.95 rows=10 width=54) (actual time=0.279..0.282 rows=8 loops=1)
+                                                                                       Sort Key: t.transfer_id
+                                                                                       Sort Method: quicksort  Memory: 25kB
+                                                                                       Buffers: shared hit=18
+                                                                                       ->  Append  (cost=4.33..44.76 rows=10 width=54) (actual time=0.117..0.247 rows=8 loops=1)
+                                                                                             Buffers: shared hit=18
+                                                                                             ->  Nested Loop  (cost=4.33..26.06 rows=6 width=54) (actual time=0.116..0.141 rows=3 loops=1)
+                                                                                                   Buffers: shared hit=11
+                                                                                                   ->  CTE Scan on my  (cost=0.00..0.02 rows=1 width=8) (actual time=0.038..0.039 rows=1 loops=1)
+                                                                                                         Buffers: shared hit=6
+                                                                                                   ->  Bitmap Heap Scan on transfer t  (cost=4.33..25.98 rows=6 width=62) (actual time=0.069..0.091 rows=3 loops=1)
+                                                                                                         Recheck Cond: (my.wallet_id = to_wallet_id)
+                                                                                                         Heap Blocks: exact=3
+                                                                                                         Buffers: shared hit=5
+                                                                                                         ->  Bitmap Index Scan on ix_transfer_to_wallet  (cost=0.00..4.33 rows=6 width=0) (actual time=0.059..0.059 rows=3 loops=1)
+                                                                                                               Index Cond: (to_wallet_id = my.wallet_id)
+                                                                                                               Buffers: shared hit=2
+                                                                                             ->  Nested Loop  (cost=0.29..18.65 rows=4 width=54) (actual time=0.038..0.103 rows=5 loops=1)
+                                                                                                   Buffers: shared hit=7
+                                                                                                   ->  CTE Scan on my my_1  (cost=0.00..0.02 rows=1 width=8) (actual time=0.006..0.007 rows=1 loops=1)
+                                                                                                   ->  Index Scan using ix_transfer_from_wallet on transfer t_1  (cost=0.29..18.58 rows=4 width=62) (actual time=0.029..0.091 rows=5 loops=1)
+                                                                                                         Index Cond: (from_wallet_id = my_1.wallet_id)
+                                                                                                         Buffers: shared hit=7
+                                                                     ->  Index Scan using pk_payment on payment pay  (cost=0.29..8.30 rows=1 width=24) (actual time=0.040..0.040 rows=1 loops=2)
+                                                                           Index Cond: (payment_id = r.payment_id)
+                                                                           Buffers: shared hit=6
+                                                               ->  Index Only Scan using uq_pledge_pledge_project on pledge pl_pay  (cost=0.29..0.32 rows=1 width=16) (actual time=0.012..0.012 rows=0 loops=2)
+                                                                     Index Cond: (pledge_id = pay.pledge_id)
+                                                                     Heap Fetches: 0
+                                                         ->  Index Scan using pk_project on project pj_pay  (cost=0.14..0.17 rows=1 width=30) (actual time=0.005..0.005 rows=0 loops=2)
+                                                               Index Cond: (project_id = COALESCE(pl_pay.project_id, pay.project_id))
+                                                   ->  Index Scan using pk_refund on refund rf  (cost=0.28..8.30 rows=1 width=16) (actual time=0.004..0.004 rows=0 loops=2)
+                                                         Index Cond: (refund_id = r.refund_id)
+                                             ->  Index Scan using pk_payment on payment rpay  (cost=0.29..0.66 rows=1 width=24) (actual time=0.006..0.006 rows=0 loops=2)
+                                                   Index Cond: (payment_id = rf.payment_id)
+                                       ->  Index Only Scan using uq_pledge_pledge_project on pledge pl_ref  (cost=0.29..0.32 rows=1 width=16) (actual time=0.010..0.010 rows=0 loops=2)
+                                             Index Cond: (pledge_id = rpay.pledge_id)
+                                             Heap Fetches: 0
+                                 ->  Index Scan using pk_project on project pj_ref  (cost=0.14..0.17 rows=1 width=30) (actual time=0.008..0.008 rows=0 loops=2)
+                                       Index Cond: (project_id = COALESCE(pl_ref.project_id, rpay.project_id))
+               ->  Index Scan using pk_project on project pj_set  (cost=0.14..0.47 rows=1 width=30) (actual time=0.011..0.011 rows=0 loops=2)
+                     Index Cond: (project_id = st.project_id)
+ Planning:
+   Buffers: shared hit=381
+ Planning Time: 5.065 ms
+ Execution Time: 1.333 ms
+(86 rows)
+
+C07: revenue and balance from one statement snapshot
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=68.71..68.72 rows=1 width=136) (actual time=0.311..0.313 rows=1 loops=1)
+   Buffers: shared hit=18
+   InitPlan 1 (returns $0)
+     ->  Index Scan using ux_wallet_platform on wallet  (cost=0.12..8.14 rows=1 width=8) (actual time=0.002..0.003 rows=1 loops=1)
+           Buffers: shared hit=2
+   InitPlan 2 (returns $1)
+     ->  Index Scan using ux_wallet_platform on wallet wallet_1  (cost=0.12..8.14 rows=1 width=8) (actual time=0.025..0.025 rows=1 loops=1)
+           Buffers: shared hit=2
+   InitPlan 3 (returns $2)
+     ->  Index Scan using ux_wallet_platform on wallet wallet_2  (cost=0.12..8.14 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=1)
+           Buffers: shared hit=2
+   ->  Bitmap Heap Scan on transfer r  (cost=8.66..43.58 rows=10 width=22) (actual time=0.066..0.127 rows=330 loops=1)
+         Recheck Cond: ((to_wallet_id = $1) OR (from_wallet_id = $2))
+         Heap Blocks: exact=7
+         Buffers: shared hit=16
+         ->  BitmapOr  (cost=8.66..8.66 rows=10 width=0) (actual time=0.059..0.059 rows=0 loops=1)
+               Buffers: shared hit=9
+               ->  Bitmap Index Scan on ix_transfer_to_wallet  (cost=0.00..4.33 rows=6 width=0) (actual time=0.051..0.051 rows=330 loops=1)
+                     Index Cond: (to_wallet_id = $1)
+                     Buffers: shared hit=5
+               ->  Bitmap Index Scan on ix_transfer_from_wallet  (cost=0.00..4.32 rows=4 width=0) (actual time=0.007..0.007 rows=0 loops=1)
+                     Index Cond: (from_wallet_id = $2)
+                     Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=15
+ Planning Time: 0.371 ms
+ Execution Time: 0.402 ms
+(27 rows)
+

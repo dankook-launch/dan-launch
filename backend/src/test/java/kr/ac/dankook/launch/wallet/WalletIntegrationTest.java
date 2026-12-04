@@ -105,6 +105,7 @@ class WalletIntegrationTest extends IntegrationTestSupport {
     mvc.perform(post("/api/me/wallet/charges").with(auth).with(csrf()).contentType("application/json").content("{\"amount\":30000}").header("Idempotency-Key",key)).andExpect(status().isOk()).andExpect(jsonPath("$.replay").value(true));
     for(int amount:new int[]{999,500001}) mvc.perform(post("/api/me/wallet/charges").with(auth).with(csrf()).contentType("application/json").content("{\"amount\":"+amount+"}").header("Idempotency-Key",key())).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("CHARGE_OUT_OF_RANGE"));
     mvc.perform(post("/api/me/wallet/charges").with(auth).with(csrf()).contentType("application/json").content("{\"amount\":1000}")).andExpect(status().isBadRequest());
+    mvc.perform(post("/api/me/wallet/charges").with(auth).with(csrf()).contentType("application/json").content("{\"amount\":1000.5}").header("Idempotency-Key",key())).andExpect(status().isBadRequest());
     mvc.perform(post("/api/me/wallet/charges").with(auth).contentType("application/json").content("{\"amount\":1000}").header("Idempotency-Key",key())).andExpect(status().isForbidden());
     assertIntegrity();
   }

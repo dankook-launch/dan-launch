@@ -91,4 +91,26 @@ class WalletQueryIntegrationTest extends IntegrationTestSupport {
     mvc.perform(get("/api/admin/revenue").with(user(login(me,"ADMIN"))).param("type","CHARGE")).andExpect(status().isBadRequest());
     mvc.perform(get("/api/me/wallet/transfers").with(user(login(me,"USER"))).param("from","invalid")).andExpect(status().isBadRequest());
   }
+  @Test void C03_settlementBatchRollsBackFeeWhenPayoutFails() throws Exception {
+    long me=member(),project=project();
+    charges.charge(me,30000,UUID.randomUUID().toString());
+    long settlement=tx.execute(s->{
+      long w=wallets.createProjectWallet(project);
+      long pledge=jdbc.queryForObject("INSERT INTO pledge(member_id,project_id,amount) VALUES (:m,:p,10000) RETURNING pledge_id",Map.of("m",me,"p",project),Long.class);
+      long payment=payments.create(me,PaymentType.PLEDGE,10000,null,pledge);
+      ledger.move(TransferType.PLEDGE,wallets.memberWalletId(me),w,10000,TransferCause.payment(payment));
+      jdbc.update("UPDATE project SET status='SUCCEEDED',confirmed_amount=10000,judged_at=clock_timestamp() WHERE project_id=:p",Map.of("p",project));
+      long st=jdbc.queryForObject("INSERT INTO settlement(project_id,recipient_member_id,gross_amount,fee_amount,net_amount) VALUES (:p,:m,10000,600,9400) RETURNING settlement_id",Map.of("p",project,"m",me),Long.class);
+      jdbc.update("INSERT INTO settlement_item(settlement_id,payment_id,included_amount) VALUES (:s,:p,10000)",Map.of("s",st,"p",payment));
+      return st;
+    });
+    long platform=wallets.platformWalletId(),projectWallet=wallets.projectWalletId(project),before=wallets.balanceOf(platform);
+    assertThatThrownBy(()->tx.execute(s->ledger.moveAll(List.of(
+      new TransferCommand(TransferType.FEE,projectWallet,platform,600,TransferCause.settlement(settlement)),
+      new TransferCommand(TransferType.PAYOUT,projectWallet,wallets.memberWalletId(me),9401,TransferCause.settlement(settlement)))))).isInstanceOf(BusinessException.class);
+    assertThat(wallets.balanceOf(platform)).isEqualTo(before);
+    assertThat(wallets.balanceOf(projectWallet)).isEqualTo(10000);
+    assertThat(count("SELECT count(*) FROM transfer WHERE settlement_id=:s",Map.of("s",settlement))).isZero();
+    assertIntegrity();
+  }
 }
