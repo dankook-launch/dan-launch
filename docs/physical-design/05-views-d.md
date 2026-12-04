@@ -5,7 +5,7 @@
 | 사용자·목적 | API | 관계·주요 조건 | 구현 상태 |
 |---|---|---|---|
 | 개발팀 펀딩 결과·정산 | GET /api/manage/projects/{projectId}/settlement | project + settlement + member, refund/payment/pledge 상태 집계, job 이력 | 구현. A requireProjectMember 후 roleInProject; A 부재 시 503. 관리자도 팀 검사 생략 안 함 |
-| 관리자 판정 목록 | GET /api/admin/operations | judged_at 존재 project, pledge/payment/refund 집계, settlement, 판정 최신순 | 구현. 페이지 전에 전체 집계하여 규모 증가 시 비용 확인 필요 |
+| 관리자 판정 목록 | GET /api/admin/operations | judged_at 존재 project, pledge/payment/refund 집계, settlement, 판정 최신순 | 구현. 페이지 프로젝트 선확정 후 환불 집계로 최적화; 전후 결과·실행계획은 d-operations-list-optimization.md |
 | 관리자 운영 상세 | GET /api/admin/operations/projects/{projectId} | refund 원납부자/시도/사유, settlement_item, 정산 원장, job | 구현, ADMIN 권한 |
 | 관리자 무결성 | GET /api/admin/integrity | IC-1~4, 지갑·자리·보관·정산 위반 | 구현. 네 검사를 같은 SQL 문 스냅샷에서 조회 |
 | 개발팀 혜택별 후원자 | GET /api/manage/projects/{projectId}/rewards/groups, /rewards | benefit/pledge_benefit/pledge/member + delivery, project/min_amount/status | 미구현, 성공 전 조회 Q1·미지급/일괄입력 Q2/Q3 결정 대기 |

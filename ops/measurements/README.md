@@ -33,3 +33,13 @@ VACUUM (ANALYZE) 후 기본 planner 설정으로 각 질의를 순차 5회 측�
 행 모델은 `24B + 각 컬럼 평균 저장 바이트`를 8B 단위로 올림한 보정 모델이다. 평균 저장 바이트를 실측에서 얻으므로 독립적인 사전 예측값이 아니다. 컬럼 사이 정렬·NULL 비트맵·페이지별 분포 차이가 남는다. 원고는 이 모델과 실제 힙/총 크기를 구분한다.
 
 현재 원고의 근거: `docs/physical-design/evidence/d-physical-measurement.json`. 실행 결과를 갱신하면 원고 숫자와 가정도 함께 검토한다.
+
+## 관리자 목록 최적화 전후 비교
+
+```sh
+python3 ops/measurements/d-operations-list.py
+```
+
+`backend/src/test/resources/settle/operations-list-before.sql`의 고정 이전 SQL과 현재 Java JDBC SQL을 같은 일회용 DB에서 비교한다. 같은 fixture의 1/2/4배에서 47개 경계 페이지·빈 DB 결과를 대조하고, 첫/중간/마지막 20건 페이지·첫 100건 페이지의 실행계획을 측정한다. 전후 실행 순서를 번갈아 바꾸고 최초 1쌍 워밍업 후 각 5개 시간·중간값·대표 계획을 보존한다. 출력 경로/기존 파일 보존/격리 컨테이너 삭제 규칙은 위와 같다.
+
+원래 `d-physical-measurement.json`은 PR #35 당시 질의의 역사적 근거로 보존한다. 현재 d-physical.py를 재실행하면 최적화된 목록 SQL이 추출된다. 전후 비교 결과는 별도 `d-operations-list-measurement.json`이며 이전 측정의 시간과 섞어 향상률을 계산하지 않는다. 금융 무결성/실제 운영 부하/전체 API 지연을 측정하는 실행기는 아니다.

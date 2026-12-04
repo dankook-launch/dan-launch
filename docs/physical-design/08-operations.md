@@ -91,3 +91,7 @@ SQL 원본은 [앱 IC SQL](../../backend/src/main/resources/settle/integrity.sql
 ## 8.6 물리 설계 측정 추가 근거
 
 [질의 원고](04-3-indexes-d.md), [D 공간](04-4-disk-d.md), [전체 취합 현황](04-4-total.md), [원시 JSON](evidence/d-physical-measurement.json)을 추가했다. PostgreSQL 16의 별도 합성 데이터로 SELECT 실행계획과 공간을 측정했으며 위 금융/복구 검증과 데이터셋이 다르다. 초기/1년/3년 D 공간은 15.898/31.328/62.242MiB, 관리자 목록 SQL 중간값은 8.912/17.561/44.477ms다. API 지연·SLA·전체 DB 크기의 측정값이 아니다. 최종 전체 합계·A/B/C TS 취합은 대기다.
+
+## 8.7 관리자 목록 조회 최적화
+
+[검증 원고](d-operations-list-optimization.md)에 페이지 선확정 후 집계, 기존 SQL과 결과 동등성, 전체 백엔드 99개 통과·프론트 build/lint, 합성 데이터 전후 비교를 기록했다. 이전 8.6의 시간은 과거 SQL 측정으로 보존한다. 이번 같은 실행의 첫 20건 페이지는 초기 9.992→4.705ms, 1년 규모 17.689→2.574ms, 3년 규모 51.042→3.335ms였다. count/API/네트워크·운영 경합 시간은 제외하며 전체 TS·A 통합·운영 검증을 대체하지 않는다.

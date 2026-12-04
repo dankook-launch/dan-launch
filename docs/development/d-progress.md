@@ -1,5 +1,22 @@
 # D 작업 진행 기록
 
+## 2026-12-04 — PR #35 머지 및 관리자 목록 조회 최적화
+
+PR #35 head `005d214`의 backend/frontend CI SUCCESS·자동 종료 참조 없음·#20 OPEN을 확인하고 요청대로 squash merge했다. 최신 main `9e4ce40`에서 `perf/D-admin-operations-list`를 분기했다. #20은 계속 OPEN이다.
+
+- OperationsQueryService.list의 SQL만 변경: 판정 프로젝트를 judged_at DESC, project_id DESC로 LIMIT/OFFSET한 MATERIALIZED CTE를 만든 뒤 해당 페이지를 후원·결제·목표 미달 환불·정산과 조인/집계한다.
+- DTO/API·권한·파라미터 검증·total count·상세 조회·스키마/인덱스는 유지했다. 페이지 대상과 집계는 한 SQL 스냅샷이며 count와 내용 두 SQL 사이의 기존 READ COMMITTED 동작도 유지한다.
+- 이전 SQL을 테스트 리소스로 보존, PostgreSQL 회귀 테스트 4개 추가. 모든 DTO/페이지 메타데이터, 동률 정렬, 페이지 중복/누락·큰 offset·빈 페이지, 환불 사유/상태, null 정산·각 정산 상태, 전체 API JSON·권한/입력 오류를 검증했다.
+- 전체 백엔드 **99개 통과(실패·오류·스킵 0)**, 프론트 build/lint 통과. API JSON 비교의 LongNode/IntNode 차이는 양쪽을 실제 직렬화 JSON으로 비교하여 해결했다. 운영 조회 결과 차이는 없었다.
+- 동일 합성 데이터 초기/1년/3년 규모에서 경계 페이지 **47개 + 빈 DB 3개**의 모든 값/순서가 일치했다. 전후 순서를 번갈아 실행한 EXPLAIN 144회 중 워밍업 제외 120개 시간 샘플을 기록했다.
+- 첫 페이지 20건 중간값: 초기 **9.992→4.705ms**, 1년 **17.689→2.574ms**, 3년 **51.042→3.335ms**. 중간·마지막 페이지와 size=100도 이번 측정의 중간값은 감소했다. 초기 100건 페이지 차이는 작아 일반적인 고정 향상률로 해석하지 않는다.
+- 새 계획의 첫 페이지 집계 입력은 1,600행(20×80). 작은 규모에서 pledge/payment 전체 순차 스캔과 refund 순차 스캔은 남을 수 있어 모든 테이블이 페이지만큼 읽힌다고 주장하지 않는다.
+
+근거: `docs/physical-design/d-operations-list-optimization.md`, `evidence/d-operations-list-measurement.json`, `evidence/d-operations-list-verification.txt`. 재현: `python3 ops/measurements/d-operations-list.py`.
+
+이번 SQL 전용 fixture는 금융/IC·운영 demo가 아니며 회귀 테스트는 롤백된다. 기존 금융 통합 테스트의 IC 검사는 전체 테스트에 포함되어 통과했다. 실제 A 권한/대표/반려/출시, 리워드, demo/브라우저 전체 시연, p95/TPS·동시 쓰기 부하, 전체 공간 합계/운영 적용은 여전히 미완료다. 새 작업은 로컬 커밋으로 남기며 미완료 이슈를 닫지 않는다.
+
+
 ## 2026-12-04 — PR #34 머지 및 D 물리 설계·실행계획·공간 실측
 
 PR #34의 head `8dc849c`에서 backend/frontend CI 모두 SUCCESS, 자동 종료 참조 없음, #20 OPEN을 확인하고 사용자 요청대로 squash merge했다. merge commit은 `531f9a8`이며 #20은 OPEN으로 유지했다. 이 최신 main에서 `docs/D-physical-design-measurements`를 분기했다.
