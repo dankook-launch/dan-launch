@@ -1,0 +1,16 @@
+ wallet_id | owner_type | balance | ledger_net 
+-----------+------------+---------+------------
+(0 rows)
+
+ project_id | min_amount | capacity | remaining | granted 
+------------+------------+----------+-----------+---------
+(0 rows)
+
+ project_id | status | balance | expected 
+------------+--------+---------+----------
+(0 rows)
+
+ settlement_id | project_id | gross_amount | fee_amount | net_amount | confirmed_amount | item_sum | fee_tf | payout_tf 
+---------------+------------+--------------+------------+------------+------------------+----------+--------+-----------
+(0 rows)
+

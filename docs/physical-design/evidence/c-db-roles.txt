@@ -1,0 +1,6 @@
+DO
+           result            
+-----------------------------
+ DB role privileges verified
+(1 row)
+
