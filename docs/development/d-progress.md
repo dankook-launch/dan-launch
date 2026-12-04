@@ -1,5 +1,18 @@
 # D 작업 진행 기록
 
+## 2026-12-04 — 순차 main 통합 기록
+
+사용자가 PR #23 → #31 → #32 → #33 순차 squash merge를 요청했다. 각 PR의 기준을 main으로 맞추고, 머지 직전 최신 main 포함 여부·현재 head의 CI 성공·자동 종료 이슈 참조 없음을 확인한다. 원래 변경 이력은 로컬 backup/d-before-sequential-merge-20261204에 보존했다.
+
+- #23: 기존 head bd5d41a가 최신 main 7998d11을 포함하고 CI가 통과하여 d0c8ae7로 병합했다.
+- #31: 환불 배치 변경만 d0c8ae7 위로 재배치했다. 파일 내용 동일, 새 head 378238a의 CI 통과 후 7d3af66으로 병합했다.
+- #32: 정산·정합성 변경만 7d3af66 위로 재배치했다. 파일 내용 동일, 새 head 15fb68b의 CI 통과 후 c1d00d8로 병합했다.
+- #33: 팀 조회 변경만 c1d00d8 위로 재배치했다. 기존 구현·테스트 내용은 동일하며 이 통합 기록을 추가했다. 최종 CI와 병합 상태는 PR #33의 Checks/merge 기록을 근거로 한다.
+- #8/#12/#16/#20은 미완료 이슈로 유지한다. PR 본문과 squash 메시지는 Refs만 사용한다. 기존 미체크 항목을 완료로 바꾸지 않았다.
+- 남은 범위: 실제 A 권한·대표 위임 연동, 프로젝트 헤더/마감시각/출시 등록, 리워드·demo·전체 시연·백업/복구. 팀 조회 정상 화면의 계약 테스트와 실제 A 통합 검증은 계속 구분한다.
+
+아래 기록의 OPEN/부모 브랜치 표기는 각 구현 당시 상태다. 이번 순차 통합으로 바뀐 상태는 이 절과 각 PR 기록을 우선한다.
+
 ## 2026-12-04 — 최신 A 확인 및 팀 펀딩 결과·정산 조회
 
 `git fetch origin` 재확인: main은 `7998d11`, A Phase 1 #5는 OPEN이다. main의 team은 package-info만 있고 TeamAuthorization 운영 구현과 A의 ProjectManageHeader/useProjectManage/useReleaseMutation 공개 export는 없다. 선행 PR #23/#31/#32도 OPEN이다. 최신 main을 포함한 #32의 `c1cacba`에서 `feat/D-05-team-settlement-view`를 분기했다.
