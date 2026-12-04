@@ -97,3 +97,37 @@ export function useRetryRefund(projectId: number) {
     },
   });
 }
+
+export interface SettlementRetryResult {
+  status: string;
+  lastError: string | null;
+}
+export interface IntegrityCheck {
+  code: string;
+  title: string;
+  ok: boolean;
+  violations: Record<string, unknown>[];
+}
+export function useRetrySettlement() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: number) =>
+      (await api.post<SettlementRetryResult>(`/admin/settlements/${id}/retry`))
+        .data,
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ['admin-operations'] }),
+        client.invalidateQueries({ queryKey: ['admin-integrity'] }),
+        client.invalidateQueries({ queryKey: ['admin-revenue'] }),
+        client.invalidateQueries({ queryKey: walletKeys.all }),
+      ]);
+    },
+  });
+}
+export function useIntegrity() {
+  return useQuery({
+    queryKey: ['admin-integrity'],
+    queryFn: async () =>
+      (await api.get<IntegrityCheck[]>('/admin/integrity')).data,
+  });
+}

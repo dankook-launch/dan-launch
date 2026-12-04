@@ -1,0 +1,28 @@
+2026-12-04 Asia/Seoul — D settlement/integrity verification
+Branch: feat/D-06-settlement-integrity; parent 53c5b7d (PR #31); main 7998d11
+Runtime: Java 21.0.13.1, PostgreSQL 16 Testcontainers, Gradle 8.14.3
+Backend bash gradlew test --console=plain: {'tests': 89, 'failures': 0, 'errors': 0, 'skipped': 0}
+kr.ac.dankook.launch.settle.integrity.IntegrityIntegrationTest: 3 tests
+  PASS productionQueriesMatchCommonTestContract()
+  PASS eachCheckReturnsActualViolationRowsAndRollbackRestoresIntegrity()
+  PASS adminCanInspectFourHealthyChecksAndOthersCannot()
+kr.ac.dankook.launch.settle.settlement.SettlementIntegrationTest: 8 tests
+  PASS failureAfterBothTransfersRollsBackAllMoneyAndSeparatelyRecordsFailedJob()
+  PASS payoutWaitsForTeamDelegationCommitThenUsesNewLeader()
+  PASS concurrentPayoutHasOnlyOneFeeAndPayoutAndLateFailureCannotOverwritePaid()
+  PASS schedulerClosesThenAutomaticallyPaysPendingAndDoesNotPayTwice()
+  PASS inconsistentIncludedPaymentPreventsAnyTransferAndCanBeRetriedAfterRepair()
+  PASS failureIsBoundedAndOnlyManualRetryIncludesFailed()
+  PASS TS07PaysCurrentLeaderFeeAndNetExactlyOnceWithAdminApiGuards()
+  PASS zeroFeeOmitsFeeTransferAndFloorsFractionalWon()
+kr.ac.dankook.launch.settle.settlement.SettlementUnavailableIntegrationTest: 1 tests
+  PASS missingTeamAuthorizationPreservesPendingMoneyAndReturns503WithoutJob()
+Frontend npm run build: PASS (existing zod comment warnings)
+Frontend npm run lint: PASS
+Chromium settlement.e2e.ts: 1 PASS, real HTTP API, no mocks/intercepts
+Browser: IC-1..4 healthy, refresh 200, payout retry 503 BUSY, settlement/job/transfers/wallet unchanged
+Financial integration: actual B pledge and C charge/payment/ledger, IC-1..4 zero rows after each new financial test
+A TeamAuthorization in successful payout tests: TEST-ONLY implementation. Actual A delegation/API integration and successful payout browser path: NOT VERIFIED.
+Browser fixture: independent DB; actual charge/pledge APIs; project metadata and PENDING settlement SQL fixtures. Not full demo loader or closing E2E.
+Screenshot evidence: d-integrity-healthy.png, d-settlement-awaiting-team.png
+Remote CI: recorded in PR checks, separate from this local evidence.

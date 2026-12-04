@@ -3,6 +3,8 @@ import { test, expect } from '@playwright/test';
 test('관리자 운영 목록·개별 환불·전체 재실행은 실제 잔액과 화면을 갱신한다', async ({
   page,
 }, testInfo) => {
+  if (!process.env.D_E2E_PROJECT_ID || !process.env.D_E2E_REFUND_ID)
+    throw new Error('D_E2E_PROJECT_ID와 D_E2E_REFUND_ID가 필요합니다.');
   const project = process.env.D_E2E_PROJECT_ID!;
   const refund = process.env.D_E2E_REFUND_ID!;
   await page.goto('/login?next=/admin/operations');

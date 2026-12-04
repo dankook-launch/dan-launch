@@ -27,6 +27,7 @@ import org.springframework.transaction.IllegalTransactionStateException;
 @Import(RefundBatchIntegrationTest.FaultConfig.class)
 class RefundBatchIntegrationTest extends FinancialIntegrationSupport {
     @Autowired ClosingService closing;
+    @Autowired kr.ac.dankook.launch.settle.settlement.SettlementService settlements;
     @Autowired RefundBatchService batch;
     @Autowired RefundBatchWorker worker;
     @Autowired RefundBatchRepository repository;
@@ -217,7 +218,7 @@ class RefundBatchIntegrationTest extends FinancialIntegrationSupport {
         long member = member(30000), project = project(100000, false);
         var pledge = pledge(member, project, 5000, false);
         expire(project);
-        new ClosingScheduler(closing, batch).tick();
+        new ClosingScheduler(closing, batch, settlements).tick();
         assertThat(pledgeStatus(pledge.pledgeId())).isEqualTo("REFUNDED");
         assertThat(balance(member)).isEqualTo(30000);
         assertThat(operations.detail(project).jobs()).extracting(OperationsQueryService.Job::jobType)
