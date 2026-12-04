@@ -1,0 +1,30 @@
+{
+  "fixture": "isolated SQL metadata + real B/C/D financial APIs",
+  "checks": [
+    "real charge/pledges/refund with DONE+FAILED+PENDING refunds and PENDING settlement",
+    "backup connection failure preserves previous archives and removes unfinished file",
+    "custom archive published with 0600 permissions; 14-day cleanup excludes unrelated files",
+    "same-day backups have distinct filenames",
+    "source database restore is refused without changes",
+    "invalid archive is rejected before creating a database",
+    "restore preserves states and sequences; existing destination is never overwritten",
+    "restored transfer append-only trigger still rejects UPDATE",
+    "restored real app resumes only two open refunds; DONE stays single-payment and retry is idempotent",
+    "pending settlement preserved; payout remains blocked without A authorization",
+    "new payment after restore advances the restored identity sequence",
+    "IC-1..4 remain zero after recovery; source database is unchanged",
+    "integrity checker exits nonzero for deliberate corruption in a separate test clone"
+  ],
+  "postgres": "16.16 (Debian 16.16-1.pgdg13+1)",
+  "source_integrity": "IC-1|0\nIC-2|0\nIC-3|0\nIC-4|0",
+  "backup_seconds": 0.1,
+  "archive_bytes": 67344,
+  "restore_and_integrity_seconds": 0.191,
+  "restore_output": "IC-1|0\nIC-2|0\nIC-3|0\nIC-4|0\nRestored and verified: launch_restore. Application remains unchanged.",
+  "resume_refunds_seconds": 0.122,
+  "restored_final_integrity": "IC-1|0\nIC-2|0\nIC-3|0\nIC-4|0",
+  "public_table_counts": "20",
+  "verified_date": "2026-12-04 Asia/Seoul",
+  "base_commit": "f4e92d64922a605574326f5da3b96b355b4f539c",
+  "scope": "Local Docker, small fixture; PostgreSQL privileged rehearsal account; not production RTO or role-cutover verification"
+}
