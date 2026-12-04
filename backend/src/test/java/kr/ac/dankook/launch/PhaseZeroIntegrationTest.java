@@ -181,7 +181,7 @@ class PhaseZeroIntegrationTest {
                     wallets.platformWalletId(),
                     1000,
                     TransferCause.payment(1)))
-        .isInstanceOf(UnsupportedOperationException.class);
+        .isInstanceOf(IllegalTransactionStateException.class);
   }
 
   @Test
