@@ -1,0 +1,40 @@
+# 4.1 트랜잭션 분석 — D
+
+현재 코드와 미구현 리워드 설계를 구분한 교차표다. I=INSERT, R=SELECT, U=UPDATE, (S)=FOR SHARE, (X)=FOR UPDATE. (A)/(C)는 해당 소유 서비스에 위임한 접근이며 D의 직접 쓰기를 뜻하지 않는다. 실제 A 구현이 없는 권한 접근은 예정 계약이다. 물리 삭제 D는 사용하지 않는다.
+
+## 19개 릴레이션 교차표
+
+| 트랜잭션 | member | team | team_member | project | review | notice | benefit | pledge | pledge_benefit | wallet | payment | transfer | request_key | job | refund | settlement | settlement_item | delivery | email_log |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 마감 판정 | — | — | — | R(X) U | — | — | — | R | — | R | R | — | — | I | I(실패) | I(성공) | I(성공) | — | — |
+| 즉시 환불 | — | — | — | — | — | — | — | R | — | R(X) U(C) | R | I(C) | — | — | I U | — | — | — | — |
+| 목표 미달 환불 | — | — | — | R | — | — | — | R(X) U | — | R(X) U(C) | R | I(C) | — | I U | R(X) U | — | — | — | — |
+| 정산 지급 | — | R(X) | R(A) | R(S) | — | — | — | R | — | R(X) U(C) | R | I(C) | — | I U | — | R(X) U | R | — | — |
+| 운영 목록·상세 | R | — | — | R | — | — | — | R | — | R | R | R | — | R | R | R | R | — | — |
+| 팀 정산 조회 | R | — | R(A) | R | — | — | — | R | — | — | R | — | — | R | R | R | — | — | — |
+| 정합성 IC | — | — | — | R | — | — | R | R | R | R | — | R | — | — | — | R | R | — | — |
+| 혜택별 후원자(예정) | R | — | R(A) | R | — | — | R | R | R | — | — | — | — | — | — | — | — | R | — |
+| 지급·수정·재발송(예정) | R | — | R(A) | R | — | — | — | R | R | — | — | — | — | — | — | — | — | R I/U | R I |
+| 일괄 지급(예정) | R | — | R(A) | R | — | — | — | R | R | — | — | — | — | — | — | — | — | R I | I(EMAIL) |
+| CSV(예정) | R | — | R(A) | R | — | — | — | R | R | — | — | — | — | — | — | — | — | R | — |
+
+즉시 환불에서 pledge 상태·혜택 자리 변경은 호출자 B 취소 트랜잭션이 맡으므로 위 행에는 D 직접 처리만 적었다. 실패 job 기록은 업무 롤백 뒤 별도 트랜잭션이다. 리워드 행은 미확정 Q1~Q3와 실제 구현에 맞춰 최종 갱신하며 이 교차표로 구현 완료를 표시하지 않는다. C 통합 교차표 파일은 이번 작업에서 수정하지 않았다.
+
+## 호출·질의·빈도
+
+| 업무 | 호출·주요 WHERE/JOIN/ORDER BY | 빈도·피크 가정 |
+|---|---|---|
+| 마감 | ClosingScheduler → closeDueProjects; project.status/end_at, ORDER BY end_at/project_id LIMIT 50; PAID pledge.project_id 집계 | fixedDelay 60초 구현. 완료까지의 시간 보장은 별도 측정 |
+| 환불 자동 | refund.reason/status → payment.payment_id/pledge_id → pledge.project_id → project.status, 프로젝트 LIMIT 50 | 한 tick의 PENDING 후보, 실제 처리량 미측정 |
+| 환불 재실행 | POST /api/admin/refunds/{id}/retry 또는 프로젝트 refunds/retry, refund_id 정렬 | 장애·관리자 요청 기반, 임의 분당 건수 가정 안 함 |
+| 정산 | settlement.status='PENDING', settlement_id 정렬 LIMIT 50; 상세 payment_id·pledge_id 대조 | 성공 프로젝트당 지급 1회, 공통 초기/연간 130건 가정 |
+| 운영 조회 | GET /api/admin/operations; judged_at IS NOT NULL, 최신순; 상세 project_id 조인 | 관리자 화면 이용량 미측정. 전체 목록 조회 피크 200/분을 관리자 트래픽으로 전용하지 않음 |
+| 팀 결과 | GET /api/manage/projects/{id}/settlement; project_id, FUNDING_FAILED 집계, job 시간/ID 최신순 | 팀 화면 이용량 미측정 |
+| 리워드(예정) | project_id/min_amount/status, pledge/pledge_benefit/member/delivery, 재발송 delivery_id/attempt_no | 공통 연간 delivery 20,000·email_log 21,000; 일괄 처리당 입력 수는 실제 구현 후 검증 |
+| CSV(예정) | 팀 권한 검사 후 같은 프로젝트·혜택 필터 | 사용자 요청 기반, 호출 빈도 미측정 |
+
+## 원자성과 비용
+
+마감은 프로젝트 1건, 환불은 원결제 1건, 정산은 정산 1건을 업무 트랜잭션 경계로 둔다. 목록 API 한 번은 count와 목록 SQL 두 번을 수행하며 detail은 여러 조회로 구성된다. 이번 EXPLAIN의 operations_list는 목록 SQL 하나만 측정했으므로 API 전체 지연으로 읽지 않는다.
+
+[실행계획](04-3-indexes-d.md)은 실제 JDBC SELECT 9개와 리워드 설계 SELECT 2개를 측정했다. 쓰기 트랜잭션·A 권한·C 원장·네트워크 시간은 포함하지 않는다. 금융 원자성·경합 검증은 [동시성 원고](04-5-concurrency-d.md)의 기존 테스트 근거를 따른다.
