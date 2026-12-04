@@ -256,13 +256,15 @@ class ClosingIntegrationTest {
     }
 
     @Test
-    void unavailableLedgerRollsBackPendingRefundAndCallerChanges() {
+    void insufficientProjectBalanceRollsBackPendingRefundAndCallerChanges() {
         long id = project(10000, 2000);
         long payment = pledge(id, 2000, "PAID");
+        jdbc.update("UPDATE wallet SET balance=0 WHERE project_id=?", id);
         assertThatThrownBy(() -> tx.executeWithoutResult(s -> {
             jdbc.update("UPDATE team SET name='changed' WHERE team_id=?", team);
             refunds.refundImmediately(payment, RefundReason.CANCEL);
-        })).isInstanceOf(UnsupportedOperationException.class);
+        })).isInstanceOfSatisfying(BusinessException.class,
+                e -> assertThat(e.code().name()).isEqualTo("INSUFFICIENT_BALANCE"));
         assertThat(count("refund")).isZero();
         assertThat(jdbc.queryForObject("SELECT name FROM team WHERE team_id=?", String.class, team)).isEqualTo("D test");
     }

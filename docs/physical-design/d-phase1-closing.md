@@ -38,3 +38,10 @@
 이는 실제 원장 이동 성공, 후원 API의 마감 후 거부, 정산 지급, IC-1~IC-4 전체 서비스 정합성을 검증한 결과가 아니다. fixture의 지갑 잔액은 테스트 준비용 직접 SQL로 생성하므로 IC 통과 증거로 사용할 수 없다. SQL로 재현한 FOR SHARE 경합은 TS-04 전체를 대체하지 않는다.
 
 실행 결과와 후속 작업은 `../development/d-progress.md`를 참조한다.
+
+
+## 2026-12-04 실제 서비스 연결 검증
+
+최신 main 7998d11의 B/C 코드와 통합한 백엔드 전체 69개 테스트가 통과했다. `FinancialIntegrationTest`는 공용 PostgreSQL 지원을 상속하고 실제 Ledger/Payment/Wallet/Idempotency 및 B 후원·취소/D 환불을 사용한다. 등록비 원납부자 반환·중복, 호출자 후속 실패 시 원장·잔액 복원, 동시 취소 replay·자리 복구, 실제 후원 트랜잭션의 FOR SHARE가 유지되는 동안 D 마감 FOR UPDATE 대기 및 마감 후 새 후원·취소 거부를 검증했다. 각 금융 시나리오 뒤 IC-1~IC-4가 0행이다. 기존 SQL fixture 기반 ClosingIntegrationTest와 구분한다.
+
+임시 Ledger의 UnsupportedOperationException을 기대하던 테스트는 실제 지갑 잔액 부족을 검증하도록 교체했다. A의 회원/팀/프로젝트 fixture는 테스트 SQL이며 A 업무 API·권한/반려 흐름의 완성을 의미하지 않는다.
