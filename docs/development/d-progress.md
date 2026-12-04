@@ -1,5 +1,21 @@
 # D 작업 진행 기록
 
+## 2026-12-04 — Phase 2 환불 배치·관리자 운영
+
+브랜치: `feat/D-03-phase2-refund-batch`. 기준: Phase 1 보강 `bd5d41a`(최신 main 7998d11 포함). PR #23 뒤에 적용하는 별도 작업이다.
+
+- RefundBatchService/Worker/Repository: 목표 미달 PENDING 자동 처리, 프로젝트별 job·환불 건별 트랜잭션, FAILED는 관리자 명시 재실행만 처리.
+- 잠금 순서 pledge → refund → C Ledger의 지갑 ID 순. DONE 재확인과 원장 UNIQUE로 중복 지급 방지. 성공 시 원장·잔액·refund DONE·pledge REFUNDED를 함께 확정.
+- 업무 롤백 후 REQUIRES_NEW로 시도 횟수·최대 500자 오류를 기록. 늦은 실패 기록은 DONE을 덮어쓰지 않는다. 자동 후보로 뽑힌 후 다른 실행에서 FAILED로 바뀌어도 자동 재시도하지 않는다.
+- 관리자 개별/전체 환불 재실행 API 및 판정 프로젝트 목록·환불/정산/작업 이력 조회 API 구현. URL 보안의 ADMIN·CSRF 적용, 완료 환불은 NOT_RETRYABLE 409.
+- `/admin/operations` 목록·페이지 이동, 프로젝트 상세 환불/정산/작업 이력 탭, 확인 대화상자·결과 알림·완료 버튼 비활성화 구현. 환불 완료 시 운영 데이터와 현재 사용자 지갑 캐시를 함께 갱신한다.
+- ClosingScheduler에 마감 → PENDING 환불을 연결. 정산 지급은 아직 연결하지 않는다.
+- 백엔드 전체 77개 통과(실패/스킵 0). 새 배치/운영 통합 8개: TS-08 건별 실패/재실행, TS-09 동시 중복 방지·늦은 실패 보호, 원장 기록 뒤 DB 고장 전체 롤백, 관리자 권한/CSRF/상태, 등록비 제외·트랜잭션 강제, 운영 조회·정산 상세 범위, 스케줄러 순서. 실제 금융 테스트마다 IC-1~IC-4 0행.
+- 프론트 build/lint 및 실행 jar 빌드 통과. Chromium E2E와 캡처 근거는 `docs/physical-design/d-phase2-refunds.md` 참조.
+
+남은 작업: 정산 지급·지급 재실행(A currentLeaderOf 필요), 정합성 화면, 리워드, 서비스 기반 demo 로더, 전체 시연, #20 문서/백업. 운영 화면의 정산 탭은 현재 조회만 제공한다. #12 전체 완료로 표시하거나 자동 종료하지 않는다.
+
+
 ## 2026-12-04 — Phase 1 실제 B/C/D 연동
 
 - `origin/main` 7998d11을 `feat/D-01-phase1-closing`에 merge했다. C의 실제 금융 포트와 B 후원·취소 구현을 사용한다.

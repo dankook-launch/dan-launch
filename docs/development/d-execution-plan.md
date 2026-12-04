@@ -72,13 +72,13 @@
 
 ### 3단계 — 실패 프로젝트 환불과 관리자 재실행 (원문 Phase 2)
 
-- [ ] PENDING 자동 처리, 관리자 PENDING·FAILED 재실행, FUNDING_FAILED 대상 필터.
-- [ ] 환불 1건마다 pledge→refund→wallet 순서로 처리. wallet 잠금은 LedgerService 내부.
-- [ ] DONE 재확인, 잔액 반환·원장·refund DONE·pledge REFUNDED를 한 트랜잭션으로 처리.
-- [ ] 실패 건 롤백 후 별도 트랜잭션으로 FAILED·attempt_count·last_error 기록.
-- [ ] REFUND job 시작·건수·종료 기록. 완료 환불은 재지급하지 않는다.
-- [ ] 단건·프로젝트 전체 재실행 API와 운영 목록·상세의 환불 영역을 실제 API에 연결.
-- [ ] TS-08·TS-09, 완료 건 관리자 재실행 409, 비관리자 403 검증.
+- [x] PENDING 자동 처리, 관리자 PENDING·FAILED 재실행, FUNDING_FAILED 대상 필터.
+- [x] 환불 1건마다 pledge→refund→wallet 순서로 처리. wallet 잠금은 LedgerService 내부.
+- [x] DONE 재확인, 잔액 반환·원장·refund DONE·pledge REFUNDED를 한 트랜잭션으로 처리.
+- [x] 실패 건 롤백 후 별도 트랜잭션으로 FAILED·attempt_count·last_error 기록.
+- [x] REFUND job 시작·건수·종료 기록. 완료 환불은 재지급하지 않는다.
+- [x] 단건·프로젝트 전체 재실행 API와 운영 목록·상세의 환불 영역을 실제 API에 연결.
+- [x] TS-08·TS-09, 완료 건 관리자 재실행 409, 비관리자 403 검증.
 
 완료 기준: 3건 중 1건 실패 후 정상 2건은 유지되고 실패 건만 복구된다. 같은 환불 동시 실행에도 원장·입금은 1회. 목표 미달로 등록비를 반환하지 않는다.
 
@@ -244,3 +244,8 @@ Phase 0 / #4의 AGENTS.md·계약 확인·구현 초안·실패 기록 설계는
 ### 2026-12-02 Phase 1 로컬 구현 갱신
 
 `5a9c155`에서 `feat/D-01-phase1-closing` 생성. 임시 RefundService 교체 및 마감·대상 생성·스케줄러 구현. 백엔드 26개(새 PostgreSQL 통합 11개 포함), 프론트 build/lint 통과. 실제 금융 서비스와 A/B 통합은 미완료로 유지한다. FOR SHARE 검증은 D 전용 SQL fixture 기반이며 전체 TS-04가 아니다. 체크하지 않은 복합 항목은 일부 구현됐더라도 실제 연동 완료까지 보류한다. 최신 상세 결과는 `d-progress.md` 참조.
+
+
+### 2026-12-04 실제 연동 및 환불 배치 갱신
+
+Phase 1 브랜치에 최신 main 7998d11을 merge하고 실제 B/C/D 연동을 검증했다(69개 통과, TS-04 및 새 금융 시나리오 IC 0행). PR #23 갱신, Refs #8 유지. 이후 별도 `feat/D-03-phase2-refund-batch`에서 3단계 환불 배치·관리자 재실행·운영 목록/상세를 구현했다(전체 77개, Chromium 실제 API E2E 1개, IC-1~4 0행, 프론트 build/lint 통과). 4단계 정산 지급과 대표 확인 연동은 미완료이며 #12 전체를 닫지 않는다. 최신 구현·한계는 d-progress.md와 d-phase2-refunds.md 참조.

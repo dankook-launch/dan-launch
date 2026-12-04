@@ -1,5 +1,6 @@
 package kr.ac.dankook.launch.settle.closing;
 
+import kr.ac.dankook.launch.settle.refund.RefundBatchService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -8,15 +9,17 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "app.scheduler.enabled", havingValue = "true", matchIfMissing = true)
 public class ClosingScheduler {
     private final ClosingService closing;
+    private final RefundBatchService refunds;
 
-    public ClosingScheduler(ClosingService closing) {
+    public ClosingScheduler(ClosingService closing, RefundBatchService refunds) {
         this.closing = closing;
+        this.refunds = refunds;
     }
 
     @Scheduled(fixedDelayString = "${app.scheduler.delay-ms}")
     public void tick() {
         closing.closeDueProjects();
-        // Phase 2에서 실제 refundBatchService.runPending/settlementService.payPending을 연결한다.
-        // 지금은 PENDING 대상 생성까지만 처리하며 가짜 지급 성공을 만들지 않는다.
+        refunds.runPending();
+        // 정산 지급은 A의 지급 시점 대표 확인 연동과 함께 후속 작업에서 연결한다.
     }
 }
