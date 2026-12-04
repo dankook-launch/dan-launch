@@ -1,0 +1,37 @@
+# 4.5 동시성 제어 설계 — D
+
+업무 트랜잭션은 공통 READ COMMITTED를 사용한다. 후보 조회 자체로 처리 권한을 확보하지 않고 worker에서 행 잠금 후 상태를 다시 확인한다. 이번 실행계획 측정은 SELECT만 수행하며 잠금 경합 성능을 측정한 결과가 아니다.
+
+```mermaid
+sequenceDiagram
+    participant B as 후원 트랜잭션(B)
+    participant P as project 행
+    participant D as 마감 트랜잭션(D)
+    B->>P: FOR SHARE, 모집 시각 확인
+    Note over B,D: 종료 시각 도래
+    D->>P: FOR UPDATE 요청, 대기
+    B->>B: 후원·혜택·잔액·원장 확정
+    B->>P: COMMIT, 잠금 해제
+    P-->>D: 배타 잠금 획득
+    D->>D: PAID 합계·보관 잔액 대조
+    D->>P: 판정·대상 생성 후 COMMIT
+```
+
+| 업무 | 잠금·원자성 | 중복·실패 방어 |
+|---|---|---|
+| 마감 | project FOR UPDATE → PAID 집계·보관 잔액 조회 → 확정/대상/job | ONGOING·DB 시각 재확인, settlement 프로젝트 UNIQUE, refund 결제 UNIQUE. 실패 시 업무 롤백 후 별도 실패 job |
+| 즉시 환불 | A/B 호출자의 선행 잠금 → 새 refund → C wallet ID 오름차순 | MANDATORY로 호출자에 참여. uq_refund_payment와 uq_transfer_refund. 호출자가 실패하면 함께 롤백 |
+| 목표 미달 배치 환불 | pledge FOR UPDATE → refund FOR UPDATE → C wallet ID 오름차순 | DONE 재확인, 상태·원납부자·금액 대조, 원장 UNIQUE. 자동은 PENDING, 관리자만 FAILED 포함 |
+| 정산 | team FOR UPDATE → project FOR SHARE → settlement FOR UPDATE → C wallet ID 오름차순 | PAID 재확인, 현재 대표 조회, 원장 (settlement_id,type) UNIQUE, moveAll 원자 처리 |
+| 리워드(예정) | 후원 혜택별 유일 지급·delivery별 재발송 순번 직렬화 필요 | UNIQUE/PK는 존재. 실제 잠금·요청 재전송 정책 Q1~Q3와 서비스는 미완료 |
+
+배치 orchestration은 `Propagation.NEVER`, 건별 처리는 TransactionTemplate + MANDATORY worker다. 업무 롤백이 끝난 후 REQUIRES_NEW에서 실패 상태를 기록하고, 늦은 실패가 DONE/PAID를 덮지 않도록 조건을 둔다. job 시작·종료도 별도 트랜잭션이므로 프로세스가 중단되면 RUNNING job이 남을 수 있다. 업무 상태를 기준으로 재개하며 완료되지 않은 job을 자동 복구하는 기능까지 구현했다고 주장하지 않는다.
+
+## 검증 근거와 한계
+
+- TS-04: 실제 B/C/D 후원 잠금 대기를 pg_stat_activity로 확인, 커밋 후 판정·마감 후 신규 요청 거부. [마감 근거](d-phase1-closing.md).
+- TS-08/09: 건별 실패·정상 건 유지·재실행·같은 환불 동시 요청·늦은 실패 보호. [환불 근거](d-phase2-refunds.md).
+- TS-07: 수수료·지급 원자성, 중복 지급, 실패 롤백·재실행, 대표 위임 잠금 프로토콜. [정산 근거](d-settlement-integrity.md). 실제 A 대표 위임 API는 미검증이다.
+- 복구 후 미처리 환불만 재개하고 완료 건 추가 지급이 없음을 확인했다. [운영 근거](08-operations.md).
+
+fixedDelay 60초·후보 LIMIT 50·순차 처리만으로 종료 후 1분 내 판정을 보장할 수 없다. 잠금 대기·대상 수·worker 시간을 포함한 부하 검증은 남아 있다. 이번 SQL 실행 시간은 그 보장을 대신하지 않는다.

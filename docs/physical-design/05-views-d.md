@@ -1,0 +1,17 @@
+# 5. 사용자 뷰 설계 — D
+
+현재 D의 사용자 뷰는 JDBC 조회와 DTO로 제공하며 추가 SQL VIEW를 만들지 않았다. `v_refund_progress`는 선택 사항으로 남긴다. 기존 B `v_project_progress`는 이번 변경에서 수정하지 않는다.
+
+| 사용자·목적 | API | 관계·주요 조건 | 구현 상태 |
+|---|---|---|---|
+| 개발팀 펀딩 결과·정산 | GET /api/manage/projects/{projectId}/settlement | project + settlement + member, refund/payment/pledge 상태 집계, job 이력 | 구현. A requireProjectMember 후 roleInProject; A 부재 시 503. 관리자도 팀 검사 생략 안 함 |
+| 관리자 판정 목록 | GET /api/admin/operations | judged_at 존재 project, pledge/payment/refund 집계, settlement, 판정 최신순 | 구현. 페이지 전에 전체 집계하여 규모 증가 시 비용 확인 필요 |
+| 관리자 운영 상세 | GET /api/admin/operations/projects/{projectId} | refund 원납부자/시도/사유, settlement_item, 정산 원장, job | 구현, ADMIN 권한 |
+| 관리자 무결성 | GET /api/admin/integrity | IC-1~4, 지갑·자리·보관·정산 위반 | 구현. 네 검사를 같은 SQL 문 스냅샷에서 조회 |
+| 개발팀 혜택별 후원자 | GET /api/manage/projects/{projectId}/rewards/groups, /rewards | benefit/pledge_benefit/pledge/member + delivery, project/min_amount/status | 미구현, 성공 전 조회 Q1·미지급/일괄입력 Q2/Q3 결정 대기 |
+| 개발팀 CSV | GET /api/manage/projects/{projectId}/rewards.csv | 동일 권한/필터, UTF-8 BOM 및 계약 열 | 미구현. CSV 업로드로 대체하지 않음 |
+| 후원자 지급 상태·코드 | B의 GET /api/me/pledges | 본인 pledge/pledge_benefit ↔ delivery | B 공개 API 연계 검증 대기, 별도 D 후원자 API 추가 안 함 |
+
+목표 미달 환불 집계는 pledge.status를 PAID로 제한하지 않는다. 완료된 REFUNDED 후원이 집계에서 사라지면 완료율이 틀리기 때문이다. 취소/등록비 환불은 FUNDING_FAILED 집계에서 제외한다. 출시 정보는 정산 PAID와 독립적으로 표시하며 A의 공개 컴포넌트·등록 API 연결은 남아 있다.
+
+실제 SQL과 실행계획은 [원시 JSON](evidence/d-physical-measurement.json)의 queries에 있으며 Java 파일 경로를 함께 기록한다. delivery/email_log 두 질의는 **설계 확인용**이며 리워드 API 구현·권한·정확한 화면 계약의 검증으로 간주하지 않는다.

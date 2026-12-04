@@ -1,0 +1,19 @@
+2026-12-04 Asia/Seoul — D physical design verification
+Baseline: 531f9a8524312ccc4262b1678efa8355b09ad67b (PR #34 merged)
+
+PASS isolated postgres:16 measurement process exited 0 and removed its own container
+PASS D row counts at scale 1,2,4 exactly match common 14.1 assumptions
+PASS migrations applied without disabling FK/CHECK/UNIQUE/append-only protections
+PASS 11 SELECTs x 5 samples x 3 scales + 3 index-removal comparisons x 5 x 3 = 210 EXPLAIN ANALYZE samples
+PASS comparison queries return same row counts with/without target index
+PASS median values match samples; full representative JSON plans and buffers retained
+PASS per-table pg_table_size + pg_indexes_size = pg_total_relation_size
+PASS per-index sizes sum to pg_indexes_size; D totals include each table once
+PASS migration/fixture SHA256 match recorded evidence
+PASS 9 bound production queries match current Java JDBC SQL
+PASS Python syntax, manuscript local links, git diff --check
+
+No production DB/schema/query change. No app or money flows in physical fixture.
+No new backend/frontend/E2E run: only docs and isolated measurement utilities changed.
+Prior application test results are cited as historical evidence, not new executions.
+Pending: A sizing, common workload reconciliation, SIR-08 source wording, rewards/A integration, full TS/operations.
