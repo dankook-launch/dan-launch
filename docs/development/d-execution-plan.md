@@ -91,7 +91,8 @@
 - [x] 지급 완료·수령인·paid_at 기록, 보관 지갑 0원 확인. 실패 시 전체 롤백 후 별도 실패 기록.
 - [x] 자동 PENDING 처리와 관리자 재실행, SETTLE job 기록 구현.
 - [x] 관리자 정산 재실행·작업 이력 영역 연결.
-- [ ] SettlementView와 UI-09 및 A 실제 대표/권한 API 연동.
+- [x] SettlementView와 UI-09 결과·정산·환불 진행·이력 조회 구현(테스트용 A 포트/화면 계약 검증).
+- [ ] A 실제 권한·ProjectManageHeader·useProjectManage 연동 및 정상 조회 브라우저 시연.
 - [ ] 출시 카드에서 A의 공개 export/API 사용. 출시·리워드를 정산 완료에 종속시키지 않는다.
 - [x] closeDueProjects→runPending→payPending 스케줄 연결. public 서비스 직접 호출·테스트 프로필 비활성화 확인.
 - [x] TS-07, 대표 위임 후 지급, 지급 실패·재실행, 중복 지급, 원장 실패 롤백 검증(실제 B/C/D + 테스트용 A 조회).
@@ -255,3 +256,7 @@ Phase 1 브랜치에 최신 main 7998d11을 merge하고 실제 B/C/D 연동을 �
 ### 2026-12-04 정산·정합성 갱신
 
 `feat/D-06-settlement-integrity`에서 4A의 정산 지급/관리자 재실행/스케줄러와 6단계 정합성 API/UI를 구현했다. 전체 89개, 프론트 build/lint, 실제 API Chromium 1개 통과. 금전 이동은 실제 C 원장이지만 대표 조회는 테스트 대역으로 검증했으며 운영에서는 A 포트 부재 시 PENDING을 보존한다. 실제 A 연동, UI-09/리워드/demo는 남아 있다. 다음 단위는 A 코드 반영 여부를 재확인하여 실제 대표 지급을 연결하고, 4B/5단계 중 의존성이 준비된 작업을 진행한다. Q1~Q3의 요청 재전송·리워드 조회 정책은 기존 결정 대기 상태를 유지한다.
+
+### 2026-12-04 팀 정산 조회 갱신
+
+main `7998d11` 및 A #5 OPEN, TeamAuthorization/프론트 공개 export 부재를 재확인했다. `feat/D-05-team-settlement-view`에서 4B 중 SettlementView와 팀 조회 화면을 구현했다. 전체 백엔드 95개, build/lint, Chromium 계약 화면 5개·실제 API 접근 차단 1개 통과. 출시 등록/A 헤더/마감시각은 A의 공개 API·export 연동 대기이며 정상 브라우저 금융 조회는 미검증이다. 부모 PR #32 뒤에 적용한다. README의 최신 머지 안내는 리뷰 승인 필수 아님·CI 후 본인 squash merge 허용이며 실제 머지는 별도 요청 범위로 유지한다.

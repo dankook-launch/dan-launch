@@ -17,6 +17,13 @@ class SettlementUnavailableIntegrationTest extends FinancialIntegrationSupport {
     @Autowired ClosingService closing;
     @Autowired SettlementService settlements;
     @Autowired ObjectProvider<TeamAuthorization> teams;
+    @Test void missingAuthorizationNeverExposesTeamFinancialData() throws Exception {
+        long project=project(1000,false), member=member(0);
+        var principal=new kr.ac.dankook.launch.common.security.LoginMember(member,"test@test.local","test","ADMIN","x");
+        mvc.perform(get("/api/manage/projects/{id}/settlement",project).with(user(principal)))
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("BUSY"))
+                .andExpect(jsonPath("$.settlement").doesNotExist()).andExpect(jsonPath("$.goalAmount").doesNotExist());
+    }
     @Test void missingTeamAuthorizationPreservesPendingMoneyAndReturns503WithoutJob() throws Exception {
         assertThat(teams.getIfAvailable()).isNull();
         long project=project(1000,false); pledge(member(5000),project,5000,false);

@@ -1,5 +1,21 @@
 # D 작업 진행 기록
 
+## 2026-12-04 — 최신 A 확인 및 팀 펀딩 결과·정산 조회
+
+`git fetch origin` 재확인: main은 `7998d11`, A Phase 1 #5는 OPEN이다. main의 team은 package-info만 있고 TeamAuthorization 운영 구현과 A의 ProjectManageHeader/useProjectManage/useReleaseMutation 공개 export는 없다. 선행 PR #23/#31/#32도 OPEN이다. 최신 main을 포함한 #32의 `c1cacba`에서 `feat/D-05-team-settlement-view`를 분기했다.
+
+- GET `/api/manage/projects/{projectId}/settlement` 구현. A의 requireProjectMember로 접근을 확인한 뒤 roleInProject로 isLeader를 결정한다. 관리자도 팀 소속 검사를 생략하지 않으며 A 포트 부재 시 BUSY 503으로 데이터를 내보내지 않는다.
+- 원문 SettlementView 그대로 정산 금액/요율/수령인/지급일시, 프로젝트 판정/출시 정보, 목표 미달 환불 진행, 프로젝트별 job을 조회한다. 완료된 REFUNDED 후원도 환불 완료 집계에 포함하며 CANCEL/등록비 환불은 제외한다.
+- 팀의 `/manage/projects/:projectId/settlement` 화면 연결: 판정 전/반려, 목표·확정액·달성률, 지급 대기/완료/실패, 환불 0건/진행률/실패 안내, 출시 완료 정보·http(s) 링크, 처리 이력·새로고침. 금융 조회 전 실패하면 금액을 렌더링하지 않는다.
+- A 공개 컴포넌트를 D에서 대체 구현하지 않았다. 현재는 일반 페이지 제목을 쓰며 프로젝트명/팀명/마감시각 헤더, 출시 등록 폼/버튼은 A export가 들어온 뒤 연결한다. 이미 등록된 출시 정보 조회는 정산 PAID와 독립적이다.
+- 백엔드 **95개 통과(실패/스킵 0)**: 새 조회 5개와 A 부재 접근 차단 1개. 실제 B/C/D 금융 서비스와 PostgreSQL 16을 사용하고 A 권한 포트만 테스트 대역이다. 새 금융 테스트마다 IC-1~4 0행.
+- 프론트 build/lint 및 jar 빌드 통과. Chromium **6개 통과**: 명세 응답을 사용하는 화면 계약 5개 + 실제 API 로그인/503/금융 데이터 미노출/재시도 1개. 정상 화면 계약 테스트를 실제 A 연동 E2E로 계산하지 않는다.
+- 실제 A 팀원 조회/대표 권한/출시 등록과 정상 조회 브라우저 통합은 미검증. #16 전체 완료가 아니며 이슈 자동 종료·PR 머지는 하지 않는다.
+
+근거: `docs/physical-design/d-team-settlement-view.md`. 다음 작업: A 코드 반영 시 실제 포트/헤더/출시 연결, 리워드 Q1~Q3 정책 정리 후 리워드 기능, demo/전체 시연·백업.
+
+협업 규칙 재확인: README 98~102행은 리뷰 승인 필수 아님·CI 후 본인 squash merge 허용이며 공통 설계 문서의 리뷰 필수 문구와 다르다. 미체크 후속 통합 검증은 완료로 표시하지 않는다. 머지 요청 없이 자동 머지하지 않는다.
+
 ## 2026-12-04 — 정산 지급·관리자 정합성 검사
 
 브랜치: `feat/D-06-settlement-integrity`. 기준: 환불 배치 `53c5b7d`(PR #31), 최신 main `7998d11`. 선행 PR #23 → #31 뒤에 적용한다.

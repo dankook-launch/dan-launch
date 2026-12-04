@@ -1,11 +1,11 @@
 import type { AppRoute } from '@/app/routeTypes';
 import { lazy } from 'react';
-const ComingSoon = lazy(() => import('@/shared/ui/ComingSoon'));
+const SettlementPage = lazy(() => import('./pages/SettlementPage'));
 export const settlementRoutes: AppRoute[] = [
   {
     path: '/manage/projects/:projectId/settlement',
     layout: 'manage',
     auth: 'user',
-    element: <ComingSoon />,
+    element: <SettlementPage />,
   },
 ];
