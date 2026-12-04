@@ -1,0 +1,14 @@
+2026-12-04 Asia/Seoul — administrator operations list optimization
+Baseline: main 9e4ce404e7ea91ed9e3a6c06e6e26ba6b9e9f78f (PR #35 merged)
+PASS frozen old SQL equals baseline implementation
+PASS recorded after SQL/source SHA256 and fixture SHA256 match worktree
+PASS PostgreSQL regression tests: 4 new tests, all DTO/PageResponse fields, order/ties, page boundaries, refund/settlement cases, complete API JSON, auth/input validation
+PASS full backend test suite: 99 tests, 0 failures/errors/skips
+PASS frontend npm run build and npm run lint
+PASS synthetic before/after comparison: 47 boundary page cases + 3 empty database checks
+PASS 144 EXPLAIN runs (24 warmup, 120 retained samples), alternating before/after order; medians recomputed
+PASS Python syntax and local manuscript links
+
+The first focused run had one test-only IntNode/LongNode assertion mismatch; normalized both sides through wire JSON, then the full suite passed.
+Physical read fixtures are not financial/demo workflows. Regression SQL fixtures roll back; existing financial integration tests retain their IC checks.
+No schema/index/DTO/security/controller changes; no browser end-to-end rerun or production concurrency/SLA claim.

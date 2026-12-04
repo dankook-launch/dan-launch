@@ -38,3 +38,5 @@
 마감은 프로젝트 1건, 환불은 원결제 1건, 정산은 정산 1건을 업무 트랜잭션 경계로 둔다. 목록 API 한 번은 count와 목록 SQL 두 번을 수행하며 detail은 여러 조회로 구성된다. 이번 EXPLAIN의 operations_list는 목록 SQL 하나만 측정했으므로 API 전체 지연으로 읽지 않는다.
 
 [실행계획](04-3-indexes-d.md)은 실제 JDBC SELECT 9개와 리워드 설계 SELECT 2개를 측정했다. 쓰기 트랜잭션·A 권한·C 원장·네트워크 시간은 포함하지 않는다. 금융 원자성·경합 검증은 [동시성 원고](04-5-concurrency-d.md)의 기존 테스트 근거를 따른다.
+
+관리자 목록 후속 변경: main 9e4ce40 이후 프로젝트 페이지를 먼저 선정한 뒤 기존 관계를 조인·집계한다. 교차표의 읽기 대상과 호출 수는 같으며 total count SQL도 그대로다. [전후 비교](d-operations-list-optimization.md)는 동일 데이터에서 목록 SQL 하나의 동등성과 비용을 측정한다.

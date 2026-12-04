@@ -1,5 +1,7 @@
 # 4.3 인덱스 선택과 실행계획 — D
 
+> 아래 수치는 PR #35 당시 SQL의 측정 기록이다. 이후 관리자 목록은 페이지 프로젝트를 먼저 선택하도록 최적화했다. 현재 구현과 동일 환경 전후 비교는 [관리자 목록 최적화](d-operations-list-optimization.md)를 참고한다. 기존 원시 JSON은 덮어쓰지 않는다.
+
 기준 main `531f9a8`. 기존 인덱스의 효과를 측정했으며 신규 인덱스·운영 질의·migration 변경은 없다. PostgreSQL 버전·설정, 실제 SQL, 각 5회 시간과 중간값 실행의 전체 JSON 계획은 [근거](evidence/d-physical-measurement.json)에 있다. [재현 방법](../../ops/measurements/README.md)을 따른다.
 
 ## 대상과 측정 조건

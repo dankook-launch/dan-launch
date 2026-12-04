@@ -29,19 +29,26 @@ public class OperationsQueryService {
     public PageResponse<Row> list(int page, int size) {
         if (page < 0 || size < 1 || size > 100) throw new BusinessException(CommonErrorCode.INVALID_INPUT);
         long total = jdbc.queryForObject("SELECT count(*) FROM project WHERE judged_at IS NOT NULL", Map.of(), Long.class);
+        // Pagination depends only on project columns; choose the page before expanding pledges.
+        // Keep a single statement snapshot for page membership and its refund/settlement aggregates.
         var rows = jdbc.query("""
+                WITH page_projects AS MATERIALIZED (
+                    SELECT project_id,name,judged_at,goal_amount,confirmed_amount,status
+                      FROM project WHERE judged_at IS NOT NULL
+                     ORDER BY judged_at DESC,project_id DESC LIMIT :size OFFSET :offset
+                )
                 SELECT p.project_id,p.name,p.judged_at,p.goal_amount,p.confirmed_amount,p.status,
                        COUNT(r.refund_id) FILTER (WHERE r.status='PENDING') AS pending,
                        COUNT(r.refund_id) FILTER (WHERE r.status='DONE') AS done,
                        COUNT(r.refund_id) FILTER (WHERE r.status='FAILED') AS failed,
                        s.settlement_id,s.status AS settlement_status
-                  FROM project p LEFT JOIN pledge pl ON pl.project_id=p.project_id
+                  FROM page_projects p LEFT JOIN pledge pl ON pl.project_id=p.project_id
                   LEFT JOIN payment pay ON pay.pledge_id=pl.pledge_id
                   LEFT JOIN refund r ON r.payment_id=pay.payment_id AND r.reason='FUNDING_FAILED'
                   LEFT JOIN settlement s ON s.project_id=p.project_id
-                 WHERE p.judged_at IS NOT NULL
-                 GROUP BY p.project_id,s.settlement_id
-                 ORDER BY p.judged_at DESC,p.project_id DESC LIMIT :size OFFSET :offset
+                 GROUP BY p.project_id,p.name,p.judged_at,p.goal_amount,p.confirmed_amount,p.status,
+                          s.settlement_id
+                 ORDER BY p.judged_at DESC,p.project_id DESC
                 """, Map.of("size", size, "offset", (long) page*size), (r, n) -> new Row(
                 r.getLong("project_id"), r.getString("name"), r.getObject("judged_at", OffsetDateTime.class),
                 r.getLong("goal_amount"), r.getLong("confirmed_amount"), r.getString("status"),
