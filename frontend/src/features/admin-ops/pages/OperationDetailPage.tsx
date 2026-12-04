@@ -16,11 +16,13 @@ import {
   useToast,
 } from '@/shared/ui';
 import { label } from '@/shared/lib/format';
-import { useOperationDetail, useRetryRefund } from '../api';
+import { useOperationDetail, useRetryRefund, useRetrySettlement } from '../api';
 export default function OperationDetailPage() {
   const id = Number(useParams().projectId);
   const query = useOperationDetail(id);
   const retry = useRetryRefund(id);
+  const payout = useRetrySettlement();
+  const [confirmPayout, setConfirmPayout] = useState(false);
   const notify = useToast();
   const [tab, setTab] = useState('refunds');
   const [target, setTarget] = useState<number | 'all' | null>(null);
@@ -56,7 +58,7 @@ export default function OperationDetailPage() {
         <h1>{d.project.name}</h1>
         <Button
           variant="secondary"
-          disabled={query.isFetching || retry.isPending}
+          disabled={query.isFetching || retry.isPending || payout.isPending}
           onClick={() => void query.refetch()}
         >
           새로고침
@@ -192,6 +194,21 @@ export default function OperationDetailPage() {
                 </div>
               </dl>
               <p>수령인: {d.settlement.recipientName ?? '지급 시 확정'}</p>
+              {d.settlement.paidAt && (
+                <p>
+                  지급 일시: <DateTime value={d.settlement.paidAt} />
+                </p>
+              )}
+              <Button
+                data-testid="settlement-retry"
+                disabled={d.settlement.status === 'PAID' || payout.isPending}
+                onClick={() => {
+                  payout.reset();
+                  setConfirmPayout(true);
+                }}
+              >
+                지급 재실행
+              </Button>
               {d.settlement.lastError && (
                 <p className="text-danger">{d.settlement.lastError}</p>
               )}
@@ -287,6 +304,35 @@ export default function OperationDetailPage() {
             </tbody>
           </Table>
         ))}
+      <ConfirmDialog
+        open={confirmPayout}
+        title="정산 지급을 재실행할까요?"
+        loading={payout.isPending}
+        onClose={() => setConfirmPayout(false)}
+        onConfirm={() => {
+          if (d.settlement)
+            payout.mutate(d.settlement.settlementId, {
+              onSuccess: (result) => {
+                setConfirmPayout(false);
+                notify(
+                  result.status === 'PAID'
+                    ? '정산 지급이 완료되었습니다.'
+                    : '정산 지급에 실패했습니다. 마지막 오류를 확인해 주세요.',
+                );
+              },
+            });
+        }}
+      >
+        <p>
+          수수료를 공제한 <Money value={d.settlement?.netAmount ?? 0} />을 지급
+          시점의 대표에게 지급합니다. 완료된 정산은 다시 지급하지 않습니다.
+        </p>
+        {payout.isError && (
+          <div className="mt-4">
+            <ErrorBox error={payout.error} />
+          </div>
+        )}
+      </ConfirmDialog>
       <ConfirmDialog
         open={target !== null}
         title="환불을 재실행할까요?"

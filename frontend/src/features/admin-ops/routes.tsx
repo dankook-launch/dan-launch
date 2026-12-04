@@ -2,7 +2,7 @@ import type { AppRoute } from '@/app/routeTypes';
 import { lazy } from 'react';
 const OperationsPage = lazy(() => import('./pages/OperationsPage'));
 const OperationDetailPage = lazy(() => import('./pages/OperationDetailPage'));
-const ComingSoon = lazy(() => import('@/shared/ui/ComingSoon'));
+const IntegrityPage = lazy(() => import('./pages/IntegrityPage'));
 export const adminOpsRoutes: AppRoute[] = [
   {
     path: '/admin/operations',
@@ -20,6 +20,6 @@ export const adminOpsRoutes: AppRoute[] = [
     path: '/admin/integrity',
     layout: 'admin',
     auth: 'admin',
-    element: <ComingSoon />,
+    element: <IntegrityPage />,
   },
 ];
