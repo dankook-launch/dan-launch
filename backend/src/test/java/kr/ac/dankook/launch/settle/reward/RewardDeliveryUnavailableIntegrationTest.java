@@ -12,6 +12,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
 class RewardDeliveryUnavailableIntegrationTest extends IntegrationTestSupport {
+    @Test void missingAImplementationRejectsRewardReadsIncludingCsv() throws Exception {
+        var principal=new LoginMember(1,"test@test.local","test","USER","x");
+        for(String path:java.util.List.of("/rewards/groups","/rewards?minAmount=1000","/rewards.csv?minAmount=1000"))
+            mvc.perform(get("/api/manage/projects/1"+path).with(user(principal)))
+                    .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("BUSY"));
+    }
     @Test void missingAImplementationRejectsAllMutationsWithoutRecords() throws Exception {
         long before=count("SELECT count(*) FROM delivery",Map.of());
         long logs=count("SELECT count(*) FROM email_log",Map.of());

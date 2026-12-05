@@ -13,6 +13,6 @@ public final class RewardDeliveryViews {
     public record BulkDirect(@Positive long minAmount, @NotEmpty List<@NotNull @Positive Long> pledgeIds) {}
     public record BulkDirectResult(int done, int skipped) {}
     public record Row(long pledgeId, String name, String email, long amount, OffsetDateTime pledgedAt,
-                      long minAmount, long deliveryId, String method, String deliveryStatus, String codeUrl,
+                      long minAmount, Long deliveryId, String method, String deliveryStatus, String codeUrl,
                       String memo, OffsetDateTime deliveredAt, long attempts) {}
 }

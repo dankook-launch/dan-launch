@@ -1563,7 +1563,7 @@ UPDATE settlement SET status = 'PAID', recipient_member_id = :recipient, paid_at
 실패 시 `requiresNewTx`로 `UPDATE settlement SET status = 'FAILED', last_error = LEFT(:message, 500) WHERE settlement_id = :sid AND status <> 'PAID'`.
 
 ### D.3.5 리워드 지급 (D-07~D-09)
-모든 동작 공통 검사: `requireProjectMember`, 프로젝트 SUCCEEDED·RELEASED(아니면 `REWARD_NOT_ALLOWED`), 대상 pledge_benefit GRANTED & pledge PAID.
+2026-12-05 정책 확정: [리워드 정책](development/d-reward-policy.md). 모든 동작은 `requireProjectMember`를 검사한다. **변경 동작**은 프로젝트 SUCCEEDED·RELEASED(아니면 `REWARD_NOT_ALLOWED`), 대상 pledge_benefit GRANTED & pledge PAID를 요구한다. 조회·CSV는 ONGOING에서도 PAID+GRANTED를 읽을 수 있고 rewardEnabled=false다. 실패·반려·시작 전 상태는 빈 대상이며 CSV는 헤더만 반환한다. SUCCEEDED/RELEASED의 rewardEnabled=true는 정산 지급 여부와 독립적이다. 아래 SQL은 대상 조회의 기본형이며 운영 조회 SQL은 프로젝트 상태 조건도 같은 문장에 포함한다.
 ```sql
 -- D-07 혜택별 후원자 (자기 팀 프로젝트만, 완료 후원만) — ix_pledge_benefit_group
 SELECT pl.pledge_id, m.name, m.email, pl.amount, pl.pledged_at, pb.min_amount,
@@ -1595,7 +1595,7 @@ SELECT COALESCE(MAX(attempt_no), 0) + 1 FROM email_log WHERE delivery_id = :d;
 INSERT INTO email_log (...) VALUES (:d, :nextAttempt, ...);
 UPDATE delivery SET status = :status, delivered_by = :me, delivered_at = clock_timestamp() WHERE delivery_id = :d;
 ```
-- 일괄 입력: 미지급 후원자(후원일순)에 코드를 차례로 배정, 이미 지급된 건은 ON CONFLICT로 건너뜀(TS-10). 한 트랜잭션.
+- 일괄 입력: 미지급 후원자(후원일·후원 ID순)에 입력 순서대로 코드 배정, 기존 지급은 제외하고 코드를 소모하지 않는다. 한 트랜잭션. assigned=신규 배정 수, skipped=그룹의 기존 지급 유효 대상 수, leftoverCodes=미사용 입력 코드 수. 이메일 FAILED도 배정된 건이므로 재발송으로 처리한다. 코드 일괄 배정은 구현 대기이며 [Q3 요청 키 확장](development/d-reward-q3-proposal.md)은 A/C 협의 전 공통 계약을 바꾸지 않는다.
 - `MockMailSender.send(to, subject, body, attemptNo)`: 실제 SMTP 없음(요구사항 1.6). `to`에 `app.mail.mock-fail-marker`(`+fail`)가 있고 attemptNo = 1이면 FAILED, 그 외 SUCCESS → "발송 실패 → 재발송 성공" 시연 가능.
 - 제목 `[단국 Launch] {프로젝트명} 리워드 안내`, 본문에 혜택명·코드/링크·"사이트의 내 후원에서도 확인할 수 있습니다". email_log는 수정·삭제 금지(트리거).
 
@@ -1708,7 +1708,7 @@ find /backup -name 'launch_*.dump' -mtime +14 -delete     # 14일 보관
 | **`TS08_환불1건오류_재실행`** | 3건 중 1건 고장 → DONE 2·FAILED 1, job PARTIAL_FAIL → 재실행 → DONE 3, 환불 총액 = confirmed, 등록비 반환 없음 |
 | **`TS09_같은환불_동시실행`** | `Concurrency.run(2)` → 잔액 1회 증가, transfer(REFUND) 1 |
 | `D08_성공전_지급불가` | ONGOING·FAILED에서 409 REWARD_NOT_ALLOWED |
-| **`TS10_일괄입력_2회`** | 미지급 5명 + 코드 5개 → 배정 5 / 다시 5개 → 배정 0·건너뜀 5 |
+| **`TS10_일괄입력_2회`** | 미지급 5명 + 코드 5개 → (assigned,skipped,leftoverCodes)=(5,0,0) / 새 작업으로 다시 5개 → (0,5,5). 같은 키 네트워크 재전송은 최초 (5,0,0)를 반환하고 추가 지급/로그 0건인 별도 테스트로 구분. 요청 키 계약은 A/C 협의 대기 |
 | `D09_발송실패_재발송`, `D09_CSV`, `D07_타팀_403` | `+fail` → FAILED·log 1 → 재발송 SENT·log 2 / BOM·헤더·행 수 |
 | API | 모든 엔드포인트 MockMvc 성공 + 대표 오류, 관리자 API는 USER로 403 |
 | 마지막 | IC-1~IC-4 0행 |
