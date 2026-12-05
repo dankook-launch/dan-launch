@@ -1,0 +1,38 @@
+D individual reward delivery verification
+Date: 2026-12-05 Asia/Seoul
+Base: f600c12a2004b3d8bff0022c384ab415d7f1d601 (PR #36 merged)
+Branch: feat/D-reward-delivery
+
+backend: JAVA_HOME from /tmp/dan-launch-phase1-tooling/java-home.txt; GRADLE_USER_HOME=/tmp/dan-launch-phase1-tooling/gradle
+command: bash gradlew test --console=plain
+result: BUILD SUCCESSFUL, exit 0
+{'tests': 110, 'failures': 0, 'errors': 0, 'skipped': 0}
+frontend: npm run build -> exit 0; npm run lint -> exit 0
+Vite emitted dependency comment-annotation warnings in zod; build succeeded.
+
+New tests: actual PostgreSQL 16 Testcontainers; real B/C/D financial services; test-only A TeamAuthorization.
+FinancialIntegrationSupport checks IC-1..4 after each financial test. A-unavailable test checks no delivery/email_log writes.
+No production A implementation, no browser reward UI run, no external email delivery, no load benchmark.
+
+kr.ac.dankook.launch.settle.reward.RewardDeliveryIntegrationTest: tests=10, failures=0, errors=0, skipped=0, timestamp=2026-12-04T15:20:50.670Z
+  PASS editWithoutResendPreservesHistoryAndOptionalResendUsesNewCode()
+  PASS canceledPledgeAndCanceledBenefitCannotReceiveRewards()
+  PASS failedMailKeepsCodeAndResendAppendsSuccessfulAttempt()
+  PASS invalidTargetsAndProjectStatesAreRejectedAndReleasedIsIndependentOfPayout()
+  PASS emailCreatesOneDeliveryAndImmutableHistoryBeforeSettlementPayout()
+  PASS concurrentResendsSerializeAttemptNumbersWithoutOverwritingHistory()
+  PASS concurrentDuplicateCreatesOnlyOneDeliveryAndOneLog()
+  PASS logInsertFailureRollsBackCreationAndEditResendTogether()
+  PASS directHasNoEmailLogAndRejectsResendWithoutChangingData()
+  PASS apiContractsEnforceMembershipCsrfInputsAndProjectScopedDeliveryIds()
+
+kr.ac.dankook.launch.settle.reward.RewardDeliveryUnavailableIntegrationTest: tests=1, failures=0, errors=0, skipped=0, timestamp=2026-12-04T15:20:51.266Z
+  PASS missingAImplementationRejectsAllMutationsWithoutRecords()
+
+Database fixture boundaries:
+- Team/project metadata use test fixtures; pledges, charging, cancellations and closing use actual services.
+- Canceled benefit corruption is rolled back; log failure trigger is removed in finally.
+- Tests do not demonstrate actual A membership mutation concurrency or B code display.
+- Repeated explicit resend calls append attempts; no request-key deduplication contract was added.
+
+GitHub: PR #36 MERGED; closingIssuesReferences=[]; #20 OPEN (rechecked this turn).

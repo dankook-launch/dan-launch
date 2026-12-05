@@ -23,7 +23,8 @@ sequenceDiagram
 | 즉시 환불 | A/B 호출자의 선행 잠금 → 새 refund → C wallet ID 오름차순 | MANDATORY로 호출자에 참여. uq_refund_payment와 uq_transfer_refund. 호출자가 실패하면 함께 롤백 |
 | 목표 미달 배치 환불 | pledge FOR UPDATE → refund FOR UPDATE → C wallet ID 오름차순 | DONE 재확인, 상태·원납부자·금액 대조, 원장 UNIQUE. 자동은 PENDING, 관리자만 FAILED 포함 |
 | 정산 | team FOR UPDATE → project FOR SHARE → settlement FOR UPDATE → C wallet ID 오름차순 | PAID 재확인, 현재 대표 조회, 원장 (settlement_id,type) UNIQUE, moveAll 원자 처리 |
-| 리워드(예정) | 후원 혜택별 유일 지급·delivery별 재발송 순번 직렬화 필요 | UNIQUE/PK는 존재. 실제 잠금·요청 재전송 정책 Q1~Q3와 서비스는 미완료 |
+| 개별 리워드 변경 | team FOR SHARE → project FOR SHARE → pledge FOR UPDATE → pledge_benefit FOR UPDATE → delivery FOR UPDATE(수정/재발송) | 최초 지급 복합 UNIQUE·409, 재발송 MAX 차수+1과 로그/상태 변경 원자 처리. 동시 요청·롤백 검증, 실제 A 권한 경합은 대기 |
+| 리워드 일괄(예정) | 개별 지급과 호환되는 대상 잠금 순서 필요 | Q2/Q3 일괄 결과·요청 재전송 정책 미확정, 서비스 미구현 |
 
 배치 orchestration은 `Propagation.NEVER`, 건별 처리는 TransactionTemplate + MANDATORY worker다. 업무 롤백이 끝난 후 REQUIRES_NEW에서 실패 상태를 기록하고, 늦은 실패가 DONE/PAID를 덮지 않도록 조건을 둔다. job 시작·종료도 별도 트랜잭션이므로 프로세스가 중단되면 RUNNING job이 남을 수 있다. 업무 상태를 기준으로 재개하며 완료되지 않은 job을 자동 복구하는 기능까지 구현했다고 주장하지 않는다.
 
@@ -33,5 +34,6 @@ sequenceDiagram
 - TS-08/09: 건별 실패·정상 건 유지·재실행·같은 환불 동시 요청·늦은 실패 보호. [환불 근거](d-phase2-refunds.md).
 - TS-07: 수수료·지급 원자성, 중복 지급, 실패 롤백·재실행, 대표 위임 잠금 프로토콜. [정산 근거](d-settlement-integrity.md). 실제 A 대표 위임 API는 미검증이다.
 - 복구 후 미처리 환불만 재개하고 완료 건 추가 지급이 없음을 확인했다. [운영 근거](08-operations.md).
+- 개별 리워드: 동시 최초 지급 2건 중 1건만 성공, 동시 재발송은 두 시도 모두 별도 차수로 기록. [리워드 근거](d-reward-delivery.md). 요청 재전송 멱등성을 추가한 것이 아니며 실제 A 팀원 변경 경합은 미검증이다.
 
 fixedDelay 60초·후보 LIMIT 50·순차 처리만으로 종료 후 1분 내 판정을 보장할 수 없다. 잠금 대기·대상 수·worker 시간을 포함한 부하 검증은 남아 있다. 이번 SQL 실행 시간은 그 보장을 대신하지 않는다.

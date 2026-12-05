@@ -1,5 +1,26 @@
 # D 작업 진행 기록
 
+## 2026-12-05 — PR #36 머지·A 확인·개별 리워드 API
+
+PR #36 head `46bea98`의 backend/frontend CI SUCCESS·충돌 없음·자동 종료 참조 없음을 확인하고 요청대로 squash merge했다. merge commit `f600c12`에서 `feat/D-reward-delivery`를 분기했다. 작업 종료 시 fetch에서도 origin/main은 같은 커밋이며 #20은 OPEN이다.
+
+### A 진행 상황 확인
+
+A #1은 CLOSED, #5/#9/#13/#17은 OPEN이다. main의 team/project 백엔드는 package-info만 있고 TeamAuthorization 구현과 ProjectManageHeader/useProjectManage/useReleaseMutation 공개 export가 없다. 원격 A는 Phase 0 이후 신규 구현이 확인되지 않았다. 조회 당시 유일한 OPEN PR은 C #29다. 실제 권한·대표 위임·심사 반려·프로젝트 관리/출시 연결은 계속 대기한다.
+
+### 이번 D 작업과 검증
+
+- Q1~Q3의 목록/일괄 정책과 독립적인 POST rewards, PUT rewards/{deliveryId}, POST rewards/{deliveryId}/resend API를 구현했다. 기존 DTO 계약·스키마·공통 코드는 유지했다.
+- 팀 소속을 확인하고 team 잠금 후 재확인한다. 성공/출시 프로젝트의 PAID 후원·GRANTED 혜택만 지급하며 정산 완료를 전제로 삼지 않는다. 운영 A 포트가 없으면 세 API 모두 503으로 차단한다.
+- EMAIL 모의 발송, DIRECT 완료 기록, 코드/메모 수정 및 선택 재발송을 구현했다. 실제 SMTP는 없다. 실패 주소의 최초 FAILED 이력과 후속 SUCCESS 이력은 별도 차수로 남는다.
+- 잠금은 team → project → pledge → pledge_benefit → delivery. 최초 지급은 복합 UNIQUE로 중복을 거부하고 재발송은 delivery 잠금 안에서 차수를 할당한다. DB 로그 실패는 생성/수정까지 롤백한다.
+- 전체 백엔드 **110개 통과(실패·오류·스킵 0)**, 프론트 build/lint 통과. 신규 PostgreSQL 테스트 11개에서 동시 중복 생성·재발송, 상태/귀속/권한, 불변 로그, 모의 실패/재발송, 원자성을 확인했다. 실제 B/C/D 금융 서비스를 사용한 신규 시나리오는 각 종료 시 IC-1~IC-4 0행이다.
+- 정상 권한 검증은 테스트 전용 A 포트이며 실제 A API 통합은 아니다. 이번 UI 변경/브라우저 실행은 없으며 frontend 검증을 리워드 화면 완료로 해석하지 않는다. 코드 DB 보존만으로 B 화면의 코드 조회(D-10)가 검증된 것은 아니다.
+
+근거: [개별 리워드 설계·검증](../physical-design/d-reward-delivery.md), [실행 기록](../physical-design/evidence/d-reward-delivery-verification.txt). 5단계의 개별 변경 API 항목만 완료 표시했고 #16/#20은 종료하지 않는다. 외부 이슈 댓글·신규 PR은 작성하지 않았으며 이번 변경은 로컬 커밋으로 남긴다.
+
+다음 범위: Q1~Q3 결정 후 목록·그룹·일괄 입력·CSV·UI-08, 실제 A 권한/팀원 변경 연동, B 내 후원 코드 조회 연결, demo/전체 시연 및 A/B/C 공간 합계·운영 보고서 완성.
+
 ## 2026-12-04 — PR #35 머지 및 관리자 목록 조회 최적화
 
 PR #35 head `005d214`의 backend/frontend CI SUCCESS·자동 종료 참조 없음·#20 OPEN을 확인하고 요청대로 squash merge했다. 최신 main `9e4ce40`에서 `perf/D-admin-operations-list`를 분기했다. #20은 계속 OPEN이다.

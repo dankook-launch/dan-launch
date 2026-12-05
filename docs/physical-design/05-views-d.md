@@ -15,3 +15,5 @@
 목표 미달 환불 집계는 pledge.status를 PAID로 제한하지 않는다. 완료된 REFUNDED 후원이 집계에서 사라지면 완료율이 틀리기 때문이다. 취소/등록비 환불은 FUNDING_FAILED 집계에서 제외한다. 출시 정보는 정산 PAID와 독립적으로 표시하며 A의 공개 컴포넌트·등록 API 연결은 남아 있다.
 
 실제 SQL과 실행계획은 [원시 JSON](evidence/d-physical-measurement.json)의 queries에 있으며 Java 파일 경로를 함께 기록한다. delivery/email_log 두 질의는 **설계 확인용**이며 리워드 API 구현·권한·정확한 화면 계약의 검증으로 간주하지 않는다.
+
+후속 구현: [개별 지급·수정·재발송 API](d-reward-delivery.md)가 변경 결과를 원문 RewardRow로 반환한다. 이는 목록/그룹/CSV GET API 구현을 뜻하지 않는다. 실제 A 권한과 B 후원자 화면 연결은 별도 검증해야 한다.
