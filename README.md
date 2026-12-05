@@ -124,3 +124,7 @@ Docker 배포용 `Dockerfile`과 `docker-compose.prod.yml`은 C의 후속 작업
 
 ## 완료 정의
 백엔드 기능 + API 테스트 + 담당 TS 테스트 통과 + 정합성 SQL 0행 + 프론트 화면이 실제 API와 연결되어 공통 문서 13장 시연 시나리오의 자기 단계가 브라우저에서 동작 + 물리적 설계서 담당 섹션 원고.
+
+## C 배포·브라우저 검증
+
+운영 Compose 환경변수·실행·중지 절차는 [배포 안내](docs/development/c-deployment.md)를 참고하세요. 실제 C 화면 E2E와 전체 17단계 시연의 선행 상태는 [E2E 진행 현황](docs/development/c-e2e-status.md)에 구분해 기록합니다.
