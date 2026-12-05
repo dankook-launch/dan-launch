@@ -13,7 +13,7 @@
 | ix_refund_open(status), PENDING/FAILED 부분 | 완료 이력을 제외하고 미처리 후보 탐색 | reason/project JOIN과 ORDER BY를 모두 해결하지 않음 |
 | ix_settlement_open(status), PENDING/FAILED 부분 | 자동 지급·재시도 상태 후보 | settlement_id 정렬은 별도, 작은 테이블은 순차 스캔 가능 |
 | ix_job_project_started(project_id,started_at DESC) | 프로젝트별 이력 최신순 | job_id 동률 정렬은 추가 처리 |
-| ix_delivery_group_status(project_id,min_amount,status) | 그룹·상태 필터 | 서비스 미구현, 전달 ID 정렬은 추가 처리 |
+| ix_delivery_group_status(project_id,min_amount,status) | 그룹·상태 필터 | 조회/CSV는 후속 구현 완료. 아래 실측은 과거 설계 SELECT이며 새 SQL 실행계획은 별도 측정 필요 |
 | ix_project_ongoing_end(end_at), ONGOING 부분 | D 마감 후보 시각·정렬 | clock_timestamp 조건 및 project_id 동률 정렬; 인덱스 이름만으로 모든 조건을 탐색 범위로 가정하지 않음 |
 | ix_pledge_project_status(project_id,status) INCLUDE(amount) | 유효 후원액 합계 | D가 사용하는 B 인덱스, visibility 상태에 따른 index-only 조건 |
 | pk/uq settlement·settlement_item·refund | 프로젝트/결제 유일성 및 관계 조회 | 무결성용 제약 인덱스를 성능 실험으로 제거하지 않음 |

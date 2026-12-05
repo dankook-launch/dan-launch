@@ -1,0 +1,31 @@
+D reward query and CSV verification
+Date: 2026-12-05 Asia/Seoul
+Base: a54002d64ea62ada90b50bf701cd66ebdf180c6c (PR #38, not merged at start)
+Branch: feat/D-reward-queries-csv
+
+Backend: bash gradlew test --console=plain -> BUILD SUCCESSFUL, exit 0
+{'tests': 125, 'failures': 0, 'errors': 0, 'skipped': 0}
+Java 21 via /tmp/dan-launch-phase1-tooling/java-home.txt; PostgreSQL 16 Testcontainers.
+Frontend: npm run build -> exit 0; npm run lint -> exit 0.
+Existing zod dependency annotation warnings did not fail build.
+
+New tests: 7 query/CSV integration scenarios and 1 A-unavailable reads scenario.
+Real B/C/D financial services; fixture team/project metadata; test-only A authorization.
+FinancialIntegrationSupport checks IC-1..4 after every financial scenario.
+
+kr.ac.dankook.launch.settle.reward.RewardQueryIntegrationTest: tests=7, failures=0, errors=0, skipped=0, timestamp=2026-12-05T07:01:15.925Z
+  PASS prelaunchAndRejectedStatesAreEmpty()
+  PASS failedProjectRemainsEmptyBeforeAndAfterRefund()
+  PASS successFiltersCountsTieOrderingAndReleasedRetainRows()
+  PASS csvHasUtf8BomHeadersOrderEscapingAndFormulaNeutralization()
+  PASS ongoingAllowsReadOnlyAndUndeliveredFieldsAreNull()
+  PASS groupBoundariesCancellationAndGrantStatusAreRespected()
+  PASS allReadEndpointsEnforceMembershipNotAdminAndValidateParameters()
+
+kr.ac.dankook.launch.settle.reward.RewardDeliveryUnavailableIntegrationTest: tests=2, failures=0, errors=0, skipped=0, timestamp=2026-12-05T07:01:15.417Z
+  PASS missingAImplementationRejectsRewardReadsIncludingCsv()
+  PASS missingAImplementationRejectsAllMutationsWithoutRecords()
+
+Q1/Q2 documented as approved. Q3 A/C proposal only; no common code or schema changes.
+No actual A membership integration, no UI/browser run, no full TS-10, no new performance measurement.
+Prior synthetic reward SELECT benchmarks are not measurements of the new API SQL.

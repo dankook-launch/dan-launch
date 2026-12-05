@@ -1,5 +1,18 @@
 # D 작업 진행 기록
 
+## 2026-12-05 — 리워드 정책 확정 및 그룹·목록·CSV
+
+사용자가 Q1·Q2 권고안을 승인하고 공통 계약 변경 없이 조회·CSV부터 구현하도록 요청했다. PR #38은 착수 시 OPEN이므로 head `a54002d`에서 `feat/D-reward-queries-csv`를 분기했다. #38을 임의 머지하지 않았으며 이 작업은 그 뒤에 적용한다. main은 `403f363`이다.
+
+- [정책 문서](d-reward-policy.md): Q1 조회/지급 권한 분리, 실패·반려 빈 대상, Q2 assigned/skipped/leftoverCodes 정의와 정렬을 확정했다. 역할 설계서 D.3.5·TS-10 및 실행계획에 반영했다.
+- [Q3 A/C 협의안](d-reward-q3-proposal.md): 헤더·action·입력 비교·최초 집계 저장·실패 키 처리·추가 migration·보고서 영향을 별도 정리했다. D 승인 방향과 팀 협의 완료를 구분하며 공통 코드·request_key·새 테이블·코드 bulk API는 변경하지 않았다. 외부 메시지를 보내지 않았다.
+- GET rewards/groups, rewards, rewards.csv 구현. ONGOING은 읽기 전용, SUCCEEDED/RELEASED만 rewardEnabled=true, 실패·반려·시작 전은 빈 대상. 유효 대상은 PAID+GRANTED이며 그룹 집계·상태 필터·후원일/ID 정렬을 적용한다.
+- CSV는 UTF-8 BOM·명세 열/파일명·CRLF·인용 처리·수식 방어를 제공한다. minAmount 누락/잘못된 필터는 400, 비소속은 403, 없는 프로젝트는 404, A 포트 부재는 503이다.
+- 전체 백엔드 **125개 통과(실패·오류·스킵 0)**, 프론트 build/lint 통과. 신규 8개에서 상태별 조회·실패 환불 전후·필터/집계·로그 중복 방지·CSV 형식·권한을 검증했다. 실제 B/C/D 금융 시나리오마다 IC-1~IC-4 0행이다.
+- 실제 A 권한·팀원 변경 경합·UI/브라우저는 미검증. 기존 합성 데이터 EXPLAIN은 이번 SQL 성능 결과가 아니다. Q3와 코드 자동 일괄 배정·전체 TS-10도 미구현이다.
+
+근거: [조회·CSV 설계/검증](../physical-design/d-reward-queries-csv.md), [실행 기록](../physical-design/evidence/d-reward-query-verification.txt). 새 작업은 로컬 커밋으로 남기며 #16/#20은 종료하지 않는다. 다음 작업은 조회 API에 UI-08 연결, A/C의 Q3 협의 후 코드 배정 API 구현이며 실제 A 통합·demo·전체 시연·공간/운영 취합도 남아 있다.
+
 ## 2026-12-05 — PR #37 머지·선택 외부 지급 및 B 내 후원 API 연계
 
 PR #37 head `92f94ca`의 push/PR backend·frontend CI 모두 SUCCESS, CLEAN, 자동 종료 참조 없음을 확인한 뒤 squash merge했다. merge commit `403f363`에서 `feat/D-bulk-direct-rewards`를 분기했다. #16/#20은 OPEN으로 유지한다.
