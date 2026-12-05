@@ -74,6 +74,125 @@ class RewardDeliveryIntegrationTest extends FinancialIntegrationSupport {
         assertThatThrownBy(action::run).isInstanceOfSatisfying(BusinessException.class,e -> assertThat(e.code()).isEqualTo(code));
     }
 
+    record BulkFixture(Fixture f,List<Long> ids) {}
+    BulkFixture bulkFixture(boolean close) {
+        var f=fixture(true,false);
+        var ids=List.of(f.pledge(),pledge(f.supporter(),f.project(),2000,true).pledgeId(),
+                pledge(f.supporter(),f.project(),2000,true).pledgeId());
+        if (close) { expire(f.project());closing.closeDueProjects(); }
+        return new BulkFixture(f,ids);
+    }
+    RewardDeliveryViews.BulkDirectResult bulk(BulkFixture b,List<Long> ids) {
+        return service.bulkDirect(b.f().actor(),b.f().project(),new RewardDeliveryViews.BulkDirect(1000,ids));
+    }
+
+    @Test void bulkDirectSkipsExistingEmailAndDirectAndReplaysWithoutChangingThem() {
+        var b=bulkFixture(true);var f=b.f();var failed=create(f);
+        var direct=service.create(f.actor(),f.project(),new RewardDeliveryViews.Create(b.ids().get(1),1000,RewardDeliveryViews.Method.DIRECT,null,"external"));
+        assertThat(bulk(b,b.ids())).isEqualTo(new RewardDeliveryViews.BulkDirectResult(1,2));
+        assertThat(bulk(b,b.ids())).isEqualTo(new RewardDeliveryViews.BulkDirectResult(0,3));
+        assertThat(deliveries(f)).isEqualTo(3);assertThat(logs(failed.deliveryId())).isEqualTo(1);
+        assertThat(jdbc.queryForMap("SELECT status,code_url,delivered_at FROM delivery WHERE delivery_id=:id",Map.of("id",failed.deliveryId())))
+                .containsEntry("status","FAILED").containsEntry("code_url","CODE-1");
+        assertThat(jdbc.queryForObject("SELECT memo FROM delivery WHERE delivery_id=:id",Map.of("id",direct.deliveryId()),String.class)).isEqualTo("external");
+        assertThat(count("SELECT count(*) FROM email_log e JOIN delivery d USING(delivery_id) WHERE d.project_id=:id",Map.of("id",f.project()))).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT status FROM settlement WHERE project_id=:id",Map.of("id",f.project()),String.class)).isEqualTo("PENDING");
+    }
+
+    @Test void concurrentBulkDirectWithOppositeOrderHasNoDuplicateOrDeadlock() throws Exception {
+        var b=bulkFixture(true);var reversed=b.ids().reversed();
+        var results=Concurrency.run(2,i -> () -> bulk(b,i==0 ? b.ids() : reversed));
+        assertThat(results).allMatch(Concurrency.Result::ok);
+        assertThat(results.stream().mapToInt(r -> r.value().done()).sum()).isEqualTo(3);
+        assertThat(results.stream().mapToInt(r -> r.value().skipped()).sum()).isEqualTo(3);
+        assertThat(deliveries(b.f())).isEqualTo(3);
+    }
+
+    @Test void bulkDirectRacingIndividualEmailPreservesExactlyOneResultPerBenefit() throws Exception {
+        var b=bulkFixture(true);
+        var results=Concurrency.<Object>run(2,i -> i==0 ? () -> bulk(b,b.ids()) : () -> create(b.f()));
+        assertThat(results.getFirst().ok()).isTrue();
+        if (!results.get(1).ok()) assertThat(results.get(1).error())
+                .isInstanceOfSatisfying(BusinessException.class,e -> assertThat(e.code()).isEqualTo(SettleErrorCode.ALREADY_DELIVERED));
+        var result=(RewardDeliveryViews.BulkDirectResult)results.getFirst().value();
+        assertThat(result.done()+result.skipped()).isEqualTo(3);
+        assertThat(deliveries(b.f())).isEqualTo(3);
+        assertThat(count("SELECT count(*) FROM email_log e JOIN delivery d USING(delivery_id) WHERE d.project_id=:id",Map.of("id",b.f().project())))
+                .isEqualTo(results.get(1).ok() ? 1 : 0);
+    }
+
+    @Test void invalidBulkTargetRollsBackWholeSelectionAndCanceledTargetsAreRejected() {
+        var b=bulkFixture(true);var other=fixture(false,true);
+        error(() -> bulk(b,List.of(b.ids().getFirst(),other.pledge())),CommonErrorCode.NOT_FOUND);
+        error(() -> service.bulkDirect(b.f().actor(),b.f().project(),new RewardDeliveryViews.BulkDirect(9999,b.ids())),CommonErrorCode.NOT_FOUND);
+        assertThat(deliveries(b.f())).isZero();
+        var ongoing=bulkFixture(false);
+        error(() -> bulk(ongoing,ongoing.ids()),SettleErrorCode.REWARD_NOT_ALLOWED);
+        cancelFacade.cancel(new kr.ac.dankook.launch.pledge.CancelTxService.CancelCommand(ongoing.f().supporter(),ongoing.f().pledge(),key()));
+        expire(ongoing.f().project());closing.closeDueProjects();
+        error(() -> bulk(ongoing,ongoing.ids()),SettleErrorCode.REWARD_NOT_ALLOWED);
+        assertThat(deliveries(ongoing.f())).isZero();
+    }
+
+    @Test void secondBulkInsertFailureRollsBackEarlierInsertAndRetryCreatesAll() {
+        var b=bulkFixture(true);
+        jdbc.getJdbcTemplate().execute("CREATE FUNCTION d_bulk_test_fail() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.pledge_id="
+                +b.ids().get(1)+" THEN RAISE EXCEPTION 'test second delivery failure'; END IF; RETURN NEW; END $$");
+        jdbc.getJdbcTemplate().execute("CREATE TRIGGER d_bulk_test BEFORE INSERT ON delivery FOR EACH ROW EXECUTE FUNCTION d_bulk_test_fail()");
+        try {
+            assertThatThrownBy(() -> bulk(b,b.ids())).isInstanceOf(org.springframework.dao.DataAccessException.class);
+            assertThat(deliveries(b.f())).isZero();
+        } finally {
+            jdbc.getJdbcTemplate().execute("DROP TRIGGER d_bulk_test ON delivery");
+            jdbc.getJdbcTemplate().execute("DROP FUNCTION d_bulk_test_fail()");
+        }
+        assertThat(bulk(b,b.ids())).isEqualTo(new RewardDeliveryViews.BulkDirectResult(3,0));
+    }
+
+    @Test void bulkHttpValidatesInputSecurityAndReturnsCounts() throws Exception {
+        var b=bulkFixture(true);String url="/api/manage/projects/"+b.f().project()+"/rewards/bulk-direct";
+        String body=om.writeValueAsString(new RewardDeliveryViews.BulkDirect(1000,b.ids()));
+        mvc.perform(post(url).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isUnauthorized());
+        mvc.perform(post(url).with(user(login(b.f().actor(),"USER"))).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        long outsider=member(0);
+        for (String role:List.of("USER","ADMIN")) mvc.perform(post(url).with(user(login(outsider,role))).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        for (String ids:List.of("[]","null","[null]","[0]","[-1]","[1,1]"))
+            mvc.perform(post(url).with(user(login(b.f().actor(),"USER"))).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"minAmount\":1000,\"pledgeIds\":"+ids+"}")).andExpect(status().isBadRequest());
+        mvc.perform(post(url).with(user(login(b.f().actor(),"USER"))).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"minAmount\":0,\"pledgeIds\":[1]}")).andExpect(status().isBadRequest());
+        mvc.perform(post(url).with(user(login(b.f().actor(),"USER"))).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.done").value(3)).andExpect(jsonPath("$.skipped").value(0));
+        mvc.perform(post(url).with(user(login(b.f().actor(),"USER"))).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.done").value(0)).andExpect(jsonPath("$.skipped").value(3));
+    }
+
+    @Test void existingBMyPledgesApiShowsFailedCodeEditResendAndBulkDirectOnlyToOwner() throws Exception {
+        var b=bulkFixture(true);var failed=create(b.f());
+        assertBenefitInMyPledges(b.f().supporter(),b.f().pledge(),"FAILED","EMAIL","CODE-1");
+        service.edit(b.f().actor(),b.f().project(),failed.deliveryId(),new RewardDeliveryViews.Edit("CODE-NEW",null,false));
+        assertBenefitInMyPledges(b.f().supporter(),b.f().pledge(),"FAILED","EMAIL","CODE-NEW");
+        service.resend(b.f().actor(),b.f().project(),failed.deliveryId());
+        assertBenefitInMyPledges(b.f().supporter(),b.f().pledge(),"SENT","EMAIL","CODE-NEW");
+        bulk(b,b.ids());
+        assertBenefitInMyPledges(b.f().supporter(),b.ids().get(1),"DIRECT_DONE","DIRECT",null);
+        mvc.perform(get("/api/me/pledges")).andExpect(status().isUnauthorized());
+        for (long outsider:List.of(b.f().actor(),member(0))) mvc.perform(get("/api/me/pledges").with(user(login(outsider,"USER"))))
+                .andExpect(status().isOk()).andExpect(content().json("[]"));
+    }
+    void assertBenefitInMyPledges(long member,long pledge,String status,String method,String code) throws Exception {
+        var result=mvc.perform(get("/api/me/pledges").with(user(login(member,"USER"))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        var rows=om.readTree(result);com.fasterxml.jackson.databind.JsonNode found=null;
+        for (var row:rows) if (row.get("pledgeId").asLong()==pledge) found=row;
+        assertThat(found).isNotNull();var benefit=found.get("benefits").get(0);
+        assertThat(benefit.get("deliveryStatus").asText()).isEqualTo(status);
+        assertThat(benefit.get("method").asText()).isEqualTo(method);
+        if (code==null) assertThat(benefit.get("codeUrl").isNull()).isTrue();
+        else assertThat(benefit.get("codeUrl").asText()).isEqualTo(code);
+    }
+
     @Test void emailCreatesOneDeliveryAndImmutableHistoryBeforeSettlementPayout() {
         var f=fixture(false,true);long before=balance(f.supporter());
         var row=create(f);

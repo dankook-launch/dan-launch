@@ -19,6 +19,12 @@ public class RewardDeliveryController {
                                            @Valid @RequestBody RewardDeliveryViews.Create input) {
         return service.create(member.memberId(),projectId,input);
     }
+    @PostMapping("/bulk-direct")
+    @Operation(summary="[D-09] 선택한 후원 혜택의 외부 지급 완료 일괄 기록")
+    public RewardDeliveryViews.BulkDirectResult bulkDirect(@AuthenticationPrincipal LoginMember member,
+            @PathVariable long projectId, @Valid @RequestBody RewardDeliveryViews.BulkDirect input) {
+        return service.bulkDirect(member.memberId(),projectId,input);
+    }
     @PostMapping("/{deliveryId}/resend")
     @Operation(summary="[D-09] EMAIL 리워드 모의 재발송")
     public RewardDeliveryViews.Row resend(@AuthenticationPrincipal LoginMember member, @PathVariable long projectId,

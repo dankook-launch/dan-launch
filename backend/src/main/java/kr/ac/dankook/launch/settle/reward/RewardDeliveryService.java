@@ -1,5 +1,6 @@
 package kr.ac.dankook.launch.settle.reward;
 
+import java.util.HashSet;
 import kr.ac.dankook.launch.common.error.*;
 import kr.ac.dankook.launch.common.port.TeamAuthorization;
 import kr.ac.dankook.launch.settle.SettleErrorCode;
@@ -36,6 +37,23 @@ public class RewardDeliveryService {
         requireEmail(locked.delivery());
         send(memberId,project,locked.recipient(),locked.delivery());
         return repository.row(projectId,deliveryId);
+    }
+    public RewardDeliveryViews.BulkDirectResult bulkDirect(long memberId, long projectId,
+                                                          RewardDeliveryViews.BulkDirect input) {
+        if (input==null || input.minAmount()<=0 || input.pledgeIds()==null || input.pledgeIds().isEmpty()) invalid();
+        if (input.pledgeIds().stream().anyMatch(id -> id==null || id<=0)
+                || new HashSet<>(input.pledgeIds()).size()!=input.pledgeIds().size()) invalid();
+        authorizeAndLock(memberId,projectId);
+        var ids = input.pledgeIds().stream().sorted().toList();
+        // Lock every pledge before any benefit/delivery. Opposite input order cannot invert locks.
+        for (long id : ids) repository.lockPledge(projectId,id);
+        for (long id : ids) repository.lockBenefit(projectId,id,input.minAmount());
+        int done = 0;
+        for (long id : ids) {
+            var target = new RewardDeliveryViews.Create(id,input.minAmount(),RewardDeliveryViews.Method.DIRECT,null,null);
+            if (repository.insert(projectId,memberId,target,"DIRECT_DONE").isPresent()) done++;
+        }
+        return new RewardDeliveryViews.BulkDirectResult(done,ids.size()-done);
     }
     public RewardDeliveryViews.Row edit(long memberId, long projectId, long deliveryId, RewardDeliveryViews.Edit input) {
         if (input==null || input.resend()==null) invalid();

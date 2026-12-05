@@ -1,5 +1,26 @@
 # D 작업 진행 기록
 
+## 2026-12-05 — PR #37 머지·선택 외부 지급 및 B 내 후원 API 연계
+
+PR #37 head `92f94ca`의 push/PR backend·frontend CI 모두 SUCCESS, CLEAN, 자동 종료 참조 없음을 확인한 뒤 squash merge했다. merge commit `403f363`에서 `feat/D-bulk-direct-rewards`를 분기했다. #16/#20은 OPEN으로 유지한다.
+
+### 최신 A 진행 상황
+
+main의 team/project 백엔드는 package-info만 있으며 TeamAuthorization 구현·ProjectManageHeader/useProjectManage/useReleaseMutation은 여전히 없다. A #5/#9/#13/#17은 OPEN, 열린 PR은 C #29만 확인됐다. 실제 A 권한/팀원 변경·대표 위임·반려·출시 연결은 대기한다.
+
+### 이번 작업·검증
+
+- POST `/api/manage/projects/{projectId}/rewards/bulk-direct` 추가. 명시한 pledgeIds의 GRANTED 혜택을 DIRECT_DONE으로 기록하고 `{done, skipped}`를 반환한다. 기존 EMAIL/DIRECT 지급은 이력/코드/메모를 유지하며 건너뛴다.
+- 목록이 비었거나 null/0/음수/중복 ID이면 400. 팀 권한·프로젝트 성공 상태·모든 대상의 귀속/자격을 확인하고, 한 대상이 잘못되거나 DB 오류가 나면 전체 요청을 롤백한다. A 포트 부재 시 503이다.
+- team → project → 모든 pledge(ID 오름차순) → pledge_benefit → delivery 순서로 처리한다. 반대 입력 순서 동시 요청, 개별 EMAIL과 경합, 반복 요청, 두 번째 INSERT 실패 시 앞선 생성 롤백을 검증했다.
+- 기존 B `GET /api/me/pledges` 실제 API로 모의 발송 FAILED 코드·코드 수정·재발송 SENT·DIRECT_DONE을 확인했고 다른 회원에게 내역이 노출되지 않는 것을 검증했다. B 소유 코드는 수정하지 않았다.
+- 전체 백엔드 **117개 통과(실패·오류·스킵 0)**, 프론트 build/lint 통과. 신규 7개 시나리오 및 기존 A 부재 검증 확장. 실제 B/C/D 금융 서비스를 사용한 테스트마다 IC-1~IC-4 0행이다.
+- A 권한은 테스트 전용 구현이며 실제 팀원 변경 경합·브라우저 화면 검증은 아니다. 명시 대상 외부 지급만 구현했고 Q1~Q3의 목록/자동 코드 배정 정책은 그대로 대기한다. 전체 TS-10을 완료 처리하지 않는다.
+
+근거: [선택 외부 지급 설계·검증](../physical-design/d-bulk-direct-rewards.md), [실행 기록](../physical-design/evidence/d-bulk-direct-verification.txt). 신규 작업은 로컬 커밋으로 남기며 외부 이슈 댓글·새 PR은 작성하지 않는다.
+
+남은 작업: 실제 A 권한과 UI-08/브라우저, Q1~Q3 확정 후 목록·그룹·코드 일괄 입력·CSV, demo/전체 E2E·TS-10, 공간 취합·운영 보고서. B 코드 표시의 API 연결은 이번에 검증했지만 브라우저 시연은 미완료다.
+
 ## 2026-12-05 — PR #36 머지·A 확인·개별 리워드 API
 
 PR #36 head `46bea98`의 backend/frontend CI SUCCESS·충돌 없음·자동 종료 참조 없음을 확인하고 요청대로 squash merge했다. merge commit `f600c12`에서 `feat/D-reward-delivery`를 분기했다. 작업 종료 시 fetch에서도 origin/main은 같은 커밋이며 #20은 OPEN이다.
