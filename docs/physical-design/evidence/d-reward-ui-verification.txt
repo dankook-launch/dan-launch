@@ -1,0 +1,56 @@
+D reward UI verification — 2026-12-05 KST
+Base main: 6a53075e778bb20c6cccd148fc285053675bd7a5
+Branch: feat/D-reward-ui
+
+Merge sequence:
+PR #38 head a54002d: push/PR backend/frontend SUCCESS -> squash cc9a595.
+PR #39 rebased onto cc9a595, removing #38 ancestry; new head 035d16d.
+Compared tree with pre-rebase backup: no file difference.
+PR #39 new head push/PR backend/frontend SUCCESS -> squash 6a53075.
+Final issue #16 OPEN, issue #20 OPEN. No closing issue references.
+
+Commands/results:
+backend: bash gradlew test bootJar --console=plain
+{'tests': 125, 'failures': 0, 'errors': 0, 'skipped': 0}
+frontend: npm run build && npm run lint => PASS
+Existing zod Rollup annotation warnings did not fail build.
+Chromium, viewport 1440x1000, workers=1, local Vite 127.0.0.1:15173:
+rewards.contract.e2e.ts => 6 passed (10.5s), mocked HTTP API responses.
+  group/filter/selection reset/plain-text code
+  individual EMAIL validation/FAILED retention/resend/edit/invalidation
+  selected DIRECT confirmation/selection eligibility/DIRECT edit
+  read-only/CSV bytes/download failure/empty group
+  permission errors/retry/hide stale personal data/invalid route ID
+  mutation 409/one write/refetch/no automatic replay
+Actual application jar + isolated PostgreSQL 16, 127.0.0.1:18173:
+rewards.live.e2e.ts => 1 passed. Real login and rewards/groups 503, retry, no table/CSV.
+No successful live reward flow: production A TeamAuthorization is absent.
+No shared API/schema/request-key changes; Q3 bulk code assignment deferred.
+
+Initial contract failures:
+1. **/api/** route interception matched Vite /src/shared/api/types.ts; restricted to pathname /api/.
+2. DIRECT completion assertion matched button text before mutation finished; wait for dialog close and status cell.
+Final corrected contract run 6/6. Initial runs were not passes.
+Live first screenshot captured refetch loading; wait for error alert before screenshot and rerun.
+Selected screenshots inspected; source fixture data is synthetic.
+Temporary server and isolated PostgreSQL container cleaned up.
+
+Backend suite summary (JUnit XML, current local execution):
+kr.ac.dankook.launch.PhaseZeroIntegrationTest: tests=5 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.pledge.BenefitCalculatorTest: tests=8 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.pledge.PledgeIntegrationTest: tests=15 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.settle.FinancialIntegrationTest: tests=5 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.settle.closing.ClosingIntegrationTest: tests=11 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.settle.integrity.IntegrityIntegrationTest: tests=3 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.settle.operations.OperationsListIntegrationTest: tests=4 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.settle.refund.RefundBatchIntegrationTest: tests=8 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.settle.refund.RefundServiceImplTest: tests=10 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.settle.reward.RewardDeliveryIntegrationTest: tests=17 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.settle.reward.RewardDeliveryUnavailableIntegrationTest: tests=2 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.settle.reward.RewardQueryIntegrationTest: tests=7 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.settle.settlement.SettlementIntegrationTest: tests=8 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.settle.settlement.SettlementUnavailableIntegrationTest: tests=2 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.settle.settlement.TeamSettlementIntegrationTest: tests=5 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.wallet.PortValidationTest: tests=2 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.wallet.WalletIntegrationTest: tests=8 failures=0 errors=0 skipped=0
+kr.ac.dankook.launch.wallet.WalletQueryIntegrationTest: tests=5 failures=0 errors=0 skipped=0
