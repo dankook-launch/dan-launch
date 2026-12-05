@@ -102,3 +102,9 @@ SQL 원본은 [앱 IC SQL](../../backend/src/main/resources/settle/integrity.sql
 [리워드 원고](d-reward-delivery.md)에 EMAIL/DIRECT 최초 지급·코드/메모 수정·선택 재발송 및 불변 발송 이력을 기록했다. 전체 백엔드 110개(신규 11개)·프론트 build/lint가 통과했다. 동시 최초 지급은 1건만 생성하고 동시 재발송은 서로 다른 차수를 기록한다. 로그 DB 오류는 지급/수정까지 롤백한다. 실제 SMTP 없이 모의 결과를 저장한다.
 
 정상 경로는 실제 B/C/D 서비스와 테스트 전용 A 권한을 사용했다. 운영에서는 A 포트 부재 시 503으로 데이터를 바꾸지 않는다. 실제 팀 권한/팀원 변경 연동·리워드 목록/일괄/CSV/UI·B 코드 조회·전체 TS-10/시연은 아직 미완료이며 #16/#20은 열어둔다. [실행 기록](evidence/d-reward-delivery-verification.txt).
+
+## 8.9 선택 외부 지급·B 내 후원 API 연계 (2026-12-05)
+
+PR #37을 CI 통과 후 main `403f363`으로 머지하고, 명시한 대상의 일괄 외부 지급 API를 추가했다. 기존 지급을 보존하며 반복 요청은 skipped로 집계한다. 역순 동시 요청·개별 EMAIL 경합·중간 저장 실패의 원자성을 검증했다. 전체 백엔드 117개·프론트 build/lint 통과, 실제 B/C/D 금융 시나리오 IC-1~IC-4 0행이다.
+
+B 내 후원 API에서 D의 모의 실패 코드·수정·재발송·외부 지급 상태와 본인 소유권도 검증했다. A 권한은 테스트 대역이며 실제 A·브라우저·자동 코드 일괄 입력 TS-10·전체 시연은 남아 있다. [설계·한계](d-bulk-direct-rewards.md), [실행 기록](evidence/d-bulk-direct-verification.txt). #16/#20은 OPEN이다.

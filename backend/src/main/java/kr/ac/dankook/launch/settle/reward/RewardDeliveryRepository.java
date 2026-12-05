@@ -27,10 +27,17 @@ public class RewardDeliveryRepository {
                 .stream().findFirst().orElseThrow(() -> new BusinessException(CommonErrorCode.NOT_FOUND));
     }
     Recipient lockRecipient(long projectId, long pledgeId, long minAmount) {
-        var params = Map.of("project",projectId,"pledge",pledgeId,"min",minAmount);
+        lockPledge(projectId,pledgeId);
+        return lockBenefit(projectId,pledgeId,minAmount);
+    }
+    void lockPledge(long projectId, long pledgeId) {
+        var params = Map.of("project",projectId,"pledge",pledgeId);
         String status = jdbc.queryForList("SELECT status FROM pledge WHERE pledge_id=:pledge AND project_id=:project FOR UPDATE",
                 params,String.class).stream().findFirst().orElseThrow(() -> new BusinessException(CommonErrorCode.NOT_FOUND));
         if (!"PAID".equals(status)) throw new BusinessException(SettleErrorCode.REWARD_NOT_ALLOWED);
+    }
+    Recipient lockBenefit(long projectId, long pledgeId, long minAmount) {
+        var params = Map.of("project",projectId,"pledge",pledgeId,"min",minAmount);
         return jdbc.query("""
                 SELECT pb.status,m.email,b.name FROM pledge_benefit pb
                 JOIN pledge pl ON pl.pledge_id=pb.pledge_id

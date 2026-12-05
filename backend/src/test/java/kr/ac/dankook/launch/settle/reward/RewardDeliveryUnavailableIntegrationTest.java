@@ -17,6 +17,8 @@ class RewardDeliveryUnavailableIntegrationTest extends IntegrationTestSupport {
         long logs=count("SELECT count(*) FROM email_log",Map.of());
         var principal=new LoginMember(1,"test@test.local","test","USER","x");
         var requests=java.util.List.of(
+                post("/api/manage/projects/1/rewards/bulk-direct").contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"minAmount\":1000,\"pledgeIds\":[1]}"),
                 post("/api/manage/projects/1/rewards").contentType(MediaType.APPLICATION_JSON)
                     .content("{\"pledgeId\":1,\"minAmount\":1000,\"method\":\"EMAIL\",\"codeUrl\":\"code\"}"),
                 post("/api/manage/projects/1/rewards/1/resend"),

@@ -10,10 +10,12 @@
 | 관리자 무결성 | GET /api/admin/integrity | IC-1~4, 지갑·자리·보관·정산 위반 | 구현. 네 검사를 같은 SQL 문 스냅샷에서 조회 |
 | 개발팀 혜택별 후원자 | GET /api/manage/projects/{projectId}/rewards/groups, /rewards | benefit/pledge_benefit/pledge/member + delivery, project/min_amount/status | 미구현, 성공 전 조회 Q1·미지급/일괄입력 Q2/Q3 결정 대기 |
 | 개발팀 CSV | GET /api/manage/projects/{projectId}/rewards.csv | 동일 권한/필터, UTF-8 BOM 및 계약 열 | 미구현. CSV 업로드로 대체하지 않음 |
-| 후원자 지급 상태·코드 | B의 GET /api/me/pledges | 본인 pledge/pledge_benefit ↔ delivery | B 공개 API 연계 검증 대기, 별도 D 후원자 API 추가 안 함 |
+| 후원자 지급 상태·코드 | B의 GET /api/me/pledges | 본인 pledge/pledge_benefit ↔ delivery | 실제 B API로 FAILED 코드·수정·SENT·DIRECT_DONE 및 소유권 검증. 브라우저 시연은 대기, 별도 D 후원자 API 추가 안 함 |
 
 목표 미달 환불 집계는 pledge.status를 PAID로 제한하지 않는다. 완료된 REFUNDED 후원이 집계에서 사라지면 완료율이 틀리기 때문이다. 취소/등록비 환불은 FUNDING_FAILED 집계에서 제외한다. 출시 정보는 정산 PAID와 독립적으로 표시하며 A의 공개 컴포넌트·등록 API 연결은 남아 있다.
 
 실제 SQL과 실행계획은 [원시 JSON](evidence/d-physical-measurement.json)의 queries에 있으며 Java 파일 경로를 함께 기록한다. delivery/email_log 두 질의는 **설계 확인용**이며 리워드 API 구현·권한·정확한 화면 계약의 검증으로 간주하지 않는다.
 
 후속 구현: [개별 지급·수정·재발송 API](d-reward-delivery.md)가 변경 결과를 원문 RewardRow로 반환한다. 이는 목록/그룹/CSV GET API 구현을 뜻하지 않는다. 실제 A 권한과 B 후원자 화면 연결은 별도 검증해야 한다.
+
+[선택 외부 지급 후 B 조회 검증](d-bulk-direct-rewards.md)은 기존 B 컨트롤러를 MockMvc로 호출했다. 실제 A 로그인·권한과 브라우저 화면 전체 시연을 대체하지 않는다.
