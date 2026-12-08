@@ -48,3 +48,17 @@ PR #41: `2bf4b02`의 backend/frontend push·PR CI 4건 성공. 사용자가 이 
 - D 정산 화면 계약 6건과 실제 A 권한 차단 1건 통과. 계약 테스트는 실제 서비스 검증과 구분한다.
 - 브라우저 검증은 별도 `launch_a_e2e_20261208` DB 사용. `frontend/test-results/project-review.png` 생성·화면 확인.
 - #13에서 남은 전체 후원·마감·정산·출시·리워드 흐름과 경계 경쟁을 이어서 검증한다.
+
+## Phase 2 병합
+
+PR #42의 push·PR backend/frontend CI 4건 성공 및 사용자 팀 채팅 공유 확인 후 `955359a`로 squash merge 완료.
+
+## Phase 3 — #13
+
+- 실제 A/B/C/D 서비스로 가입부터 모집·후원·마감·대표 변경·정산·출시·리워드까지 검증했다. 성공 정산 169,200원, 등록비/후원 환불, 마지막 자리 경쟁, 잠긴 모집 시작 재시도와 건별 실패 격리, 탈퇴 후 권한 회수 및 IC-1~4 0행을 확인했다.
+- 같은 키로 취소 실패를 재전송할 때 저장된 20자 오류 코드를 B의 정식 코드로 복원했다. 실제 실패 재현 후 회귀 테스트를 통과했다.
+- 리워드 라우터를 A 공개 `ProjectManageFrame`으로 감싸 현재 권한과 프로젝트 헤더를 연결했다.
+- 전체 backend 157개(실패 0), frontend 단위 테스트 9개, build/lint 통과. 실제 auth-team/project-review/project-lifecycle/revenue/wallet 브라우저 5개 흐름 통과. lifecycle은 다른 Playwright 실행의 출력 디렉터리 충돌 후 별도 출력 경로로 재실행하여 통과했다.
+- PR #29 원본 준비 검사 1개, PR #40 실제 UI를 적용한 별도 checkout의 지급·수정 후 재발송·CSV 흐름 1개 통과. PR #40과 Q3 일괄 코드 배정은 main 완료로 표시하지 않는다.
+- 상세 이슈 매핑과 재현 조건: [a-integration-verification.md](a-integration-verification.md).
+- 다음: #17 A 물리 설계 원고, 실제 측정 및 전체 문서 편집.

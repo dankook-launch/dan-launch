@@ -89,10 +89,28 @@ test('A/B/C/D 실제 화면: 작성·혜택·등록비·보완 재심사·원납
     await page.getByTestId('project-save').click();
     await expect(page).toHaveURL(/\/manage\/projects\/\d+\?tab=benefits/);
     const id = new URL(page.url()).pathname.split('/').pop()!;
-    await page.getByTestId('benefit-add-row').click();
-    await page.getByLabel('최소 금액(원)', { exact: true }).fill('1000');
-    await page.getByLabel('혜택 이름', { exact: true }).fill('응원 혜택');
-    await page.getByLabel('혜택 내용', { exact: true }).fill('감사 메시지');
+    for (const [index, amount] of [3000, 10000, 20000].entries()) {
+      await page.getByTestId('benefit-add-row').click();
+      await page
+        .getByLabel('최소 금액(원)', { exact: true })
+        .nth(index)
+        .fill(String(amount));
+      await page
+        .getByLabel('혜택 이름', { exact: true })
+        .nth(index)
+        .fill(`혜택 ${amount}`);
+      await page
+        .getByLabel('혜택 내용', { exact: true })
+        .nth(index)
+        .fill('감사 메시지');
+      if (amount === 20000) {
+        await page.getByLabel('무제한', { exact: true }).nth(index).uncheck();
+        await page
+          .getByLabel('선착순 인원', { exact: true })
+          .nth(index)
+          .fill('10');
+      }
+    }
     await page.getByTestId('benefit-save').click();
     await expect(page.getByTestId('benefit-save')).toBeDisabled();
     return id;

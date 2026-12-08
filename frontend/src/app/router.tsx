@@ -11,6 +11,7 @@ import type { AppRoute } from './routeTypes';
 import { authRoutes } from '@/features/auth/routes';
 import { teamRoutes } from '@/features/team/routes';
 import { projectManageRoutes } from '@/features/project-manage/routes';
+import { ProjectManageFrame } from '@/features/project-manage';
 import { adminReviewRoutes } from '@/features/admin-review/routes';
 import { exploreRoutes } from '@/features/explore/routes';
 import { pledgeRoutes } from '@/features/pledge/routes';
@@ -50,7 +51,10 @@ const routes: AppRoute[] = [
   ...benefitRoutes,
   ...walletRoutes,
   ...adminRevenueRoutes,
-  ...rewardsRoutes,
+  ...rewardsRoutes.map((route) => ({
+    ...route,
+    element: <ProjectManageFrame>{route.element}</ProjectManageFrame>,
+  })),
   ...settlementRoutes,
   ...adminOpsRoutes,
 ];

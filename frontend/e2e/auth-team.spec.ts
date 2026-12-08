@@ -87,6 +87,16 @@ test('A 회원가입 → 팀 생성 → 팀원 추가 → 대표 위임 → 탈�
   ).toBeVisible();
   await page.getByText('탈퇴·내보내기 이력 (1)').click();
   await expect(page.locator('details')).toContainText(leader);
+  // Chapter 13 step 3: delegate back through the same real team UI.
+  await page.getByRole('button', { name: '대표 위임', exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: '확인', exact: true })
+    .click();
+  await expect(
+    page.getByRole('button', { name: '팀 탈퇴', exact: true }),
+  ).toBeEnabled();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: 'test-results/auth-team.png', fullPage: true });
   await logout();
 });
