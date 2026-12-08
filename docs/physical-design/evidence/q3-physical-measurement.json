@@ -1,0 +1,204 @@
+{
+  "scope": "Matched UUID-key synthetic capacity fixture; no financial integrity or SLA claim",
+  "postgres": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "assumptions": {
+    "legacy_requests_initial": 28000,
+    "q3_requests_initial": 2000,
+    "q3_failure_ratio": 0.1,
+    "q3_success_batches_initial": 1800,
+    "codes_per_success_batch": 10,
+    "annual_growth": "initial count per year; 1/2/4 scales",
+    "members": "5000 + 1500 per year; round-robin ownership, distinct per-request timestamps",
+    "retention": "no cleanup; fixed synthetic failures, no full code text in these two tables"
+  },
+  "migrations": {
+    "V1__baseline.sql": "5735f397af0c55135d3938b4ac8cb5cfcc6e936c1b926181b6ebc4f2243360f5",
+    "V301__c_bound_reward_requests.sql": "03ff1f5e0d5183da23bbe35bf2032855bab143616043ef3cbbcef74345603df9",
+    "V401__d_reward_batch.sql": "f91d9ea6c73e66d0ee4e466cc0f1bce3be745d81b1fcac7c4f6352a2a1d6df0f"
+  },
+  "scales": {
+    "1": {
+      "before": {
+        "request_key": {
+          "rows": 28000,
+          "avg_row_bytes": 127.19989285714286,
+          "heap_bytes": 3702784,
+          "table_bytes": 3735552,
+          "indexes_bytes": 3407872,
+          "total_bytes": 7143424,
+          "indexes": [
+            {
+              "name": "pk_request_key",
+              "bytes": 2293760
+            },
+            {
+              "name": "ix_request_key_member_created",
+              "bytes": 1114112
+            }
+          ]
+        }
+      },
+      "after": {
+        "request_key": {
+          "rows": 30000,
+          "avg_row_bytes": 141.14666666666668,
+          "heap_bytes": 4431872,
+          "table_bytes": 4472832,
+          "indexes_bytes": 3579904,
+          "total_bytes": 8052736,
+          "indexes": [
+            {
+              "name": "pk_request_key",
+              "bytes": 2400256
+            },
+            {
+              "name": "ix_request_key_member_created",
+              "bytes": 1179648
+            }
+          ]
+        },
+        "reward_batch": {
+          "rows": 1800,
+          "avg_row_bytes": 119.99833333333333,
+          "heap_bytes": 229376,
+          "table_bytes": 262144,
+          "indexes_bytes": 221184,
+          "total_bytes": 483328,
+          "indexes": [
+            {
+              "name": "reward_batch_pkey",
+              "bytes": 57344
+            },
+            {
+              "name": "reward_batch_request_key_key",
+              "bytes": 163840
+            }
+          ]
+        }
+      },
+      "combined_delta_bytes": 1392640
+    },
+    "2": {
+      "before": {
+        "request_key": {
+          "rows": 56000,
+          "avg_row_bytes": 127.19994642857142,
+          "heap_bytes": 7405568,
+          "table_bytes": 7438336,
+          "indexes_bytes": 7004160,
+          "total_bytes": 14442496,
+          "indexes": [
+            {
+              "name": "pk_request_key",
+              "bytes": 4571136
+            },
+            {
+              "name": "ix_request_key_member_created",
+              "bytes": 2433024
+            }
+          ]
+        }
+      },
+      "after": {
+        "request_key": {
+          "rows": 60000,
+          "avg_row_bytes": 141.14666666666668,
+          "heap_bytes": 8863744,
+          "table_bytes": 8904704,
+          "indexes_bytes": 7340032,
+          "total_bytes": 16244736,
+          "indexes": [
+            {
+              "name": "pk_request_key",
+              "bytes": 4775936
+            },
+            {
+              "name": "ix_request_key_member_created",
+              "bytes": 2564096
+            }
+          ]
+        },
+        "reward_batch": {
+          "rows": 3600,
+          "avg_row_bytes": 119.99916666666667,
+          "heap_bytes": 458752,
+          "table_bytes": 491520,
+          "indexes_bytes": 409600,
+          "total_bytes": 901120,
+          "indexes": [
+            {
+              "name": "reward_batch_pkey",
+              "bytes": 98304
+            },
+            {
+              "name": "reward_batch_request_key_key",
+              "bytes": 311296
+            }
+          ]
+        }
+      },
+      "combined_delta_bytes": 2703360
+    },
+    "4": {
+      "before": {
+        "request_key": {
+          "rows": 112000,
+          "avg_row_bytes": 127.19997321428572,
+          "heap_bytes": 14802944,
+          "table_bytes": 14835712,
+          "indexes_bytes": 13164544,
+          "total_bytes": 28000256,
+          "indexes": [
+            {
+              "name": "pk_request_key",
+              "bytes": 8962048
+            },
+            {
+              "name": "ix_request_key_member_created",
+              "bytes": 4202496
+            }
+          ]
+        }
+      },
+      "after": {
+        "request_key": {
+          "rows": 120000,
+          "avg_row_bytes": 141.14666666666668,
+          "heap_bytes": 17719296,
+          "table_bytes": 17760256,
+          "indexes_bytes": 14163968,
+          "total_bytes": 31924224,
+          "indexes": [
+            {
+              "name": "pk_request_key",
+              "bytes": 9486336
+            },
+            {
+              "name": "ix_request_key_member_created",
+              "bytes": 4677632
+            }
+          ]
+        },
+        "reward_batch": {
+          "rows": 7200,
+          "avg_row_bytes": 119.99958333333333,
+          "heap_bytes": 909312,
+          "table_bytes": 942080,
+          "indexes_bytes": 778240,
+          "total_bytes": 1720320,
+          "indexes": [
+            {
+              "name": "reward_batch_pkey",
+              "bytes": 180224
+            },
+            {
+              "name": "reward_batch_request_key_key",
+              "bytes": 598016
+            }
+          ]
+        }
+      },
+      "combined_delta_bytes": 5644288
+    }
+  }
+}

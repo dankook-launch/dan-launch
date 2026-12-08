@@ -1,0 +1,115 @@
+{
+  "date": "2026-12-08",
+  "base": "main b7aad37",
+  "environment": "Java 21; PostgreSQL 16; Chromium; Spring Boot static frontend at 127.0.0.1:8080",
+  "command": "npx playwright test --config playwright.demo.config.ts",
+  "stats": {
+    "startTime": "2026-12-08T10:09:06.792Z",
+    "duration": 242298.981,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "steps": [
+    {
+      "title": "01 가입·로그인·0원 지갑",
+      "duration": 2266,
+      "error": null
+    },
+    {
+      "title": "02 충전 30,000원·같은 키 재전송",
+      "duration": 1346,
+      "error": null
+    },
+    {
+      "title": "03 팀 생성·팀원 추가·대표 위임 후 되돌리기",
+      "duration": 4222,
+      "error": null
+    },
+    {
+      "title": "04 프로젝트 작성·누적형 혜택 3개",
+      "duration": 1785,
+      "error": null
+    },
+    {
+      "title": "05 심사 요청·등록비 10,000원",
+      "duration": 816,
+      "error": null
+    },
+    {
+      "title": "06 보완·수정·재요청 무차감·승인",
+      "duration": 4112,
+      "error": null
+    },
+    {
+      "title": "07 자동 모집 시작",
+      "duration": 1538,
+      "error": null
+    },
+    {
+      "title": "08 탐색·25,000원 후원·혜택 3개·남은 9/10",
+      "duration": 2157,
+      "error": null
+    },
+    {
+      "title": "09 후원 취소·전액 반환·자리 복구",
+      "duration": 1681,
+      "error": null
+    },
+    {
+      "title": "10 두 브라우저 마지막 자리 경쟁",
+      "duration": 2169,
+      "error": null
+    },
+    {
+      "title": "11 자동 마감·수수료 10,800원·대표 지급 169,200원",
+      "duration": 147613,
+      "error": null
+    },
+    {
+      "title": "12 대표 출시 등록",
+      "duration": 450,
+      "error": null
+    },
+    {
+      "title": "13 일괄 코드 두 번·기존 지급 제외·실패 재발송·CSV",
+      "duration": 2192,
+      "error": null
+    },
+    {
+      "title": "14 후원자 본인 코드·지급 상태",
+      "duration": 2688,
+      "error": null
+    },
+    {
+      "title": "15 목표 미달·환불 1건 실패·관리자 재실행·중복 지급 없음",
+      "duration": 55062,
+      "error": null
+    },
+    {
+      "title": "16 플랫폼 수입·정합성",
+      "duration": 1194,
+      "error": null
+    },
+    {
+      "title": "17 일반 팀원의 직접 심사 요청 403·데이터 불변",
+      "duration": 206,
+      "error": null
+    }
+  ],
+  "businessMocks": false,
+  "browserSqlMutation": false,
+  "database": "fresh isolated demo database; existing databases retained",
+  "backendRegression": {
+    "tests": 173.0,
+    "failures": 0.0,
+    "errors": 0.0,
+    "skipped": 0.0
+  },
+  "frontendRegression": {
+    "lint": "passed",
+    "build": "passed",
+    "tests": 9
+  }
+}
