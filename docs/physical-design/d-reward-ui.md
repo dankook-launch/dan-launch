@@ -49,7 +49,7 @@
 D_E2E_BASE_URL=http://127.0.0.1:15173 npx playwright test --config src/features/rewards/playwright.config.ts rewards.contract.e2e.ts
 ```
 
-실제 API 차단 검증은 A 권한 구현이 없는 현재 main을 기준으로, 프론트 빌드를 포함한 jar와 격리 PostgreSQL 16을 먼저 실행한다. 스케줄러를 비활성화하고 기본 관리자 또는 `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`로 계정을 지정한다. A가 구현되면 503 기대를 실제 권한 시나리오로 교체해야 한다.
+실제 API 차단 검증은 현재 A 구현을 포함한 backend와 별도 테스트 PostgreSQL 16을 먼저 실행한다. 기본 관리자 또는 `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`로 계정을 지정한다. `rewards.live.e2e.ts`는 공통 E2E의 실제 회원/팀/프로젝트 생성과 외부 회원·탈퇴 팀원·비소속 관리자 403 검증을 재사용한다. API와 브라우저는 모두 아래 D 설정의 baseURL을 사용한다.
 
 ```sh
 D_E2E_BASE_URL=http://127.0.0.1:18173 npx playwright test --config src/features/rewards/playwright.config.ts rewards.live.e2e.ts
@@ -65,10 +65,14 @@ D_E2E_BASE_URL=http://127.0.0.1:18173 npx playwright test --config src/features/
 
 ![계약 응답 기반 진행 중 읽기 전용](evidence/d-reward-ui-readonly-contract.png)
 
-다음은 실제 로그인/서버가 반환한 A 포트 부재 오류다.
+다음은 2026-12-05 당시 실제 로그인/서버가 반환한 A 포트 부재 오류의 과거 기록이다. 현재 테스트의 기대 결과는 403이다.
 
 ![실제 서버 A 부재 접근 차단](evidence/d-reward-ui-unavailable-live.png)
 
 ## 남은 범위
 
-A의 TeamAuthorization 구현과 팀원 변경 경합, ProjectManageHeader/useProjectManage 공개 export 연결, 정상 지급 브라우저 E2E, B 내 후원 화면의 코드 확인, Q3 A/C 협의 및 코드 자동 일괄 배정, 전체 TS-10·demo·시연은 미완료다. #16/#20의 완료로 표시하지 않는다.
+A TeamAuthorization과 공개 관리 프레임/헤더는 최신 main에 구현됐다. 정상 지급·재발송·CSV와 B 내 후원 코드 표시의 실제 브라우저 검증은 `a-pr40-review.md`에 기록돼 있다. 동시 팀원 변경 경합, Q3 C/D 계약 확정과 코드 자동 일괄 배정, 전체 TS-10·demo·시연은 별도다. #16/#20 전체 완료로 표시하지 않는다.
+
+## 2026-12-08 A 연동 테스트 수정
+
+PR #40 head `587953f`에 main `b7a4626`을 통합했다. 계약 테스트에 A 관리 프레임의 ProjectManage 응답을 추가했고, 실제 서버 파일은 고정 프로젝트/A 부재 503 전제를 제거했다. D 전용 설정으로 계약 6개·실제 권한 3개, 합계 9/9 통과(34.2초). frontend build/lint 및 단위 테스트 9개도 통과했다. 위 2026-12-05 검증 표와 화면은 당시 기록이며 이번 결과와 구분한다. 기본 CI는 별도 Playwright 명령을 실행하지 않는다.

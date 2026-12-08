@@ -30,20 +30,6 @@ class SettlementIntegrationTest extends FinancialIntegrationSupport {
 
     @TestConfiguration
     static class TestPorts {
-        // A 미구현: 지급 시점 대표 조회 계약만 테스트용으로 제공한다. B/C/D는 실제 구현이다.
-        @Bean TeamAuthorization settlementTestTeams(NamedParameterJdbcTemplate jdbc) {
-            return new TeamAuthorization() {
-                public long currentLeaderOf(long team) {
-                    return jdbc.queryForObject("SELECT member_id FROM team_member WHERE team_id=:id AND status='ACTIVE' AND role='LEADER'",Map.of("id",team),Long.class);
-                }
-                public void requireActiveMember(long m,long t) { throw new UnsupportedOperationException(); }
-                public void requireLeader(long m,long t) { throw new UnsupportedOperationException(); }
-                public long requireProjectMember(long m,long p) { throw new UnsupportedOperationException(); }
-                public long requireProjectLeader(long m,long p) { throw new UnsupportedOperationException(); }
-                public boolean isActiveMember(long m,long t) { throw new UnsupportedOperationException(); }
-                public Optional<String> roleInProject(long m,long p) { throw new UnsupportedOperationException(); }
-            };
-        }
         @Bean @Primary TestFaults settlementTestFaults() { return new TestFaults(); }
     }
     static class TestFaults implements FaultInjector {

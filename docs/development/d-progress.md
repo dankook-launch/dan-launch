@@ -1,5 +1,11 @@
 # D 작업 진행 기록
 
+## 2026-12-08 — A 연동 리뷰 지적 수정
+
+A 후속 브랜치에서 PR #40의 `587953f`에 최신 main `b7a4626`을 통합하고 두 문서 충돌의 양쪽 기록을 보존했다. 계약 테스트에 실제 A 관리 프레임이 요구하는 ProjectManage fixture를 추가했다. live 테스트는 기존 고정 ID/A 부재 503 기대를 제거하고 `e2e/reward-access.spec.ts`의 실제 403 검증 3개를 재사용한다. API/브라우저는 Playwright의 baseURL을 함께 사용한다.
+
+D 설정의 계약 6개 + 실제 권한 3개 = 9개 통과, frontend build/lint·단위 테스트 9개 통과. PR #40을 main에 대신 병합하지 않고 D 브랜치 대상 수정 PR로 제공한다. Q3는 C/D 추가 답변이 없어 합의 대기를 유지한다.
+
 ## 2026-12-05 — PR #38 → #39 순차 머지 및 리워드 UI
 
 사용자 요청에 따라 #38의 push/PR backend·frontend CI SUCCESS를 확인하고 `cc9a595`로 squash merge했다. #39는 부모 #38 커밋을 제외한 조회·CSV 커밋만 최신 main에 rebase했다. 재배치 head `035d16d`는 이전 head와 파일 내용이 같으며 새 push/PR CI 4개가 모두 SUCCESS인 뒤 `6a53075`로 squash merge했다. 두 PR은 자동 종료 참조 없이 통합했고 #16/#20은 OPEN을 재확인했다.
@@ -15,6 +21,12 @@ main `6a53075`에서 `feat/D-reward-ui`를 분기했다. 공통 API·DTO·스키
 실제 A TeamAuthorization 및 ProjectManageHeader/useProjectManage 공개 export는 여전히 없다. 정상 화면/지급 동작은 가로챈 API 응답 기반이며 운영 A 연동·팀원 변경 경합·B 내 후원 브라우저·전체 시연은 미검증이다. 실제 서버에서는 A 부재의 503 차단만 확인했다. Q3는 A/C 협의 대기이며 코드 자동 일괄 배정/전체 TS-10은 남겨둔다. 신규 UI 작업은 로컬 커밋으로 보관하며 새 PR은 아직 만들지 않았다.
 
 근거: [리워드 UI 구현·검증](../physical-design/d-reward-ui.md), [실행 기록](../physical-design/evidence/d-reward-ui-verification.txt). 다음 작업은 A 구현 후 실제 팀 권한/정상 지급 UI 연결, Q3 합의 후 코드 일괄 배정, demo·전체 시연 및 공간/운영 자료 취합이다.
+
+## 2026-12-08 — A 담당의 복구 후 정산 연동 검증
+
+A 담당이 `ops/tests/backup-restore-rehearsal.py`의 과거 A 부재 503 전제를 실제 팀/회원/대표 위임 API로 교체했다. 복구 DB에서 대표 위임 후 현재 대표에게 순액 940원, 플랫폼에 수수료 60원을 지급하고 재시도 409·FEE/PAYOUT 각 1건을 확인한다. 원본 대표·정산·회원 잔액·환불 상태 보존 및 IC-1~4 0건도 검사한다. 자세한 최종 결과는 [운영 보고서 8.11](../physical-design/08-operations.md#811-a-연동-복구-정산-재개-2026-12-08)에 기록한다.
+
+프로젝트/판정/중단 상태는 테스트 SQL이며 전체 A 심사·자동 시작·마감 시연은 아니다. 기존 보고서와 PDF는 당시 결과를 보존한다. 운영 역할 전환·전체 시연·Q3는 별도이며 #20 전체 완료를 뜻하지 않는다.
 
 ## 2026-12-05 — 리워드 정책 확정 및 그룹·목록·CSV
 

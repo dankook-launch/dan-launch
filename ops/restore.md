@@ -53,7 +53,7 @@ IC 검사는 앱과 같은 SQL 네 개를 하나의 읽기 전용 REPEATABLE REA
 1. 동일 버전 앱을 별도 포트에서 띄우고 datasource URL의 DB 이름을 복구 DB로 명시한다. 검증 중에는 `--app.scheduler.enabled=false`로 자동 처리를 멈춘다. 원본 앱·DB를 변경하지 않는다.
 2. 관리자 로그인 후 `/admin/operations`에서 환불 PENDING/FAILED, 정산 PENDING/FAILED를 확인한다. 이미 DONE/PAID인 건은 재지급하지 않는다.
 3. 환불은 개별 `POST /api/admin/refunds/{refundId}/retry` 또는 프로젝트별 `POST /api/admin/operations/projects/{projectId}/refunds/retry`로 재실행한다. 실제 요청은 세션·CSRF를 사용한다. 프로젝트별 재실행은 건별 트랜잭션이며 실패만 다시 조사한다.
-4. 정산은 실제 A TeamAuthorization 구현이 연결된 환경에서 `POST /api/admin/settlements/{settlementId}/retry`로 재실행한다. A 구현이 없으면 BUSY 503이며 대기 상태·금액이 유지된다. 성공한 정산 재개로 기록하지 않는다.
+4. 정산은 `POST /api/admin/settlements/{settlementId}/retry`로 재실행한다. 현재 main의 실제 A TeamAuthorization으로 지급 시점의 대표를 결정한다. 이미 PAID인 정산은 409로 거부되며 추가 원장 이동이 없어야 한다. 과거 A 부재 환경의 BUSY 503 기록은 현재 리허설의 성공 조건이 아니다.
 5. 처리 후 IC-1~4, 환불/정산 상태, 보관 잔액, 원장 중복 여부를 다시 확인한다. 원본 DB가 바뀌지 않았는지도 확인한다.
 6. 검증 종료 후 복구 앱을 종료한다. 운영 전환·스케줄러 재개는 검증된 연결 대상과 역할 설정을 갖춘 별도 배포 절차로 진행한다.
 
@@ -66,8 +66,8 @@ Java 21, Docker, Python 3가 필요하다. 저장소 루트에서 실행한다.
 python3 ops/tests/backup-restore-rehearsal.py
 ```
 
-리허설은 PostgreSQL 16 일회용 컨테이너, 임시 디렉터리, 별도 앱 프로세스를 생성하고 종료 시 자신이 만든 컨테이너·앱만 제거한다. 임시 로그·dump·`result.json`은 출력된 경로에 남긴다. 고정 운영 포트·DB를 사용하지 않는다. `assert` 검증을 수행하므로 Python의 `-O` 옵션은 사용하지 않는다.
+리허설은 PostgreSQL 16 일회용 컨테이너, Linux 백업 볼륨, 임시 디렉터리, 별도 앱 프로세스를 생성한다. 백업 볼륨을 사용해 Docker Desktop에서도 0600 권한과 하드 링크를 Linux 파일시스템에서 검사한다. 종료 시 아카이브를 출력된 임시 경로로 복사하고 자신이 만든 컨테이너·볼륨·앱을 정리한다. 로그·dump·`result.json`은 해당 경로에 남는다. 고정 운영 포트·DB를 사용하지 않는다. `assert` 검증을 수행하므로 Python의 `-O` 옵션은 사용하지 않는다.
 
-A가 없는 프로젝트·판정 메타데이터는 **테스트 전용 SQL**로 준비한다. 충전·후원·환불·복원 후 충전은 실제 B/C/D API로 처리한다. 별도 복제 DB에서만 잔액 불일치를 주입하여 IC 실패 종료를 확인한다. 운영 demo 데이터 로더나 실제 A 연동 시연을 대신하지 않는다.
+팀·회원 가입·팀원 추가와 복구 후 대표 위임은 실제 A API를 사용한다. 프로젝트·프로젝트 지갑 및 특정 판정/중단 상태는 **테스트 전용 SQL**로 준비하므로 심사·자동 시작·마감까지 포함한 전체 시연은 아니다. 충전·후원·환불·정산·복원 후 충전은 실제 B/C/D API로 처리한다. 복구한 팀의 대표를 A API로 변경한 뒤 새 대표에게 940원, 플랫폼에 60원이 한 번만 지급되고 재시도는 409인 것을 확인한다. 원본의 대표·대기 정산·회원 잔액·환불 상태는 유지되어야 한다. 별도 복제 DB에서만 잔액 불일치를 주입하여 IC 실패 종료도 확인한다.
 
-실행 결과·측정 범위는 [운영 보고서](../docs/physical-design/08-operations.md), 원시 결과는 [검증 근거](../docs/physical-design/evidence/d-backup-restore-verification.json)를 참고한다.
+실행 결과·측정 범위는 [운영 보고서](../docs/physical-design/08-operations.md), 현재 A 연동 결과는 [복구 정산 검증 근거](../docs/physical-design/evidence/a-restored-settlement-verification.json)를 참고한다. [기존 D 검증 근거](../docs/physical-design/evidence/d-backup-restore-verification.json)는 당시 A 부재 환경의 기록으로 보존한다.
