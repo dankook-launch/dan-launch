@@ -1,8 +1,16 @@
 # C Phase 3 — 전체 시연 상태
 
-기준: 2026-12-08, #15 / PR #29. main b7aad37(Q3 PR #49 포함)을 실제 merge commit으로 통합했다. 개별 실제 브라우저 시나리오와 1~17단계 단일 연속 시연을 구분하며 전체 시연 성공을 선언하지 않는다.
+기준: 2026-12-08, #15 / PR #29. PR #51이 병합된 main 2ffd4c3을 실제 merge commit으로 통합했다. 서비스 기반 demo와 실제 단일 서버의 **1~17단계 연속 시연 1건(242.3초), 실패·스킵 0**을 확인했다. `demo-full.spec.ts`가 전체 실행이며 `demo.spec.ts`는 선행 계약 진단이다.
 
 ## 최신 확인 결과
+
+최종 통합 브랜치에서 실제 단일 서버의 선행 계약 진단·후원/취소/경쟁·수입·지갑 브라우저 **4건 통과(23.3초)**. `backend`, `frontend/src`, lockfile, 전체 시연 테스트/설정은 main 2ffd4c3과 동일함을 diff로 확인했다.
+
+PR #51의 backend 173건, frontend 9건/build/lint, CI 4건 통과와 팀 공유를 확인했다. [시연 실행서](demo-runbook.md), [17단계별 실행 근거](../physical-design/evidence/demo-verification.json)를 참조한다. 실제 환불 실패 1건 → 관리자 재실행 → 60,000원 회복 → 중복 409 및 IC-1~4 0행까지 연속 검증했다. demo 로더·15단계·전체 연결은 모두 완료됐으며, PR #29 자체의 최종 CI·공유 확인·병합만 별도 진행한다.
+
+전체 실행: 새 전용 DB를 demo 프로필로 시작하고 `E2E_BASE_URL=http://localhost:8080 npx playwright test --config playwright.demo.config.ts`. 실제 배포 Compose 검증과 선행 진단/개별 후원 테스트는 아래 기존 근거를 유지한다.
+
+## PR #51 이전의 단계별 검증 기록
 
 | 단계 | 구현 및 검증 근거 | 남은 범위 |
 |---|---|---|
