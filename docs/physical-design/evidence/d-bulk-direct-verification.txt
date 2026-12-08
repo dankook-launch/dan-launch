@@ -1,0 +1,40 @@
+D bulk DIRECT and B my-pledges API verification
+Date: 2026-12-05 Asia/Seoul
+Base: 403f36305c69567a488ba875b02e81f7c4d8f25b (PR #37 merged)
+Branch: feat/D-bulk-direct-rewards
+
+Backend: bash gradlew test --console=plain -> BUILD SUCCESSFUL, exit 0
+{'tests': 117, 'failures': 0, 'errors': 0, 'skipped': 0}
+Java 21 via /tmp/dan-launch-phase1-tooling/java-home.txt; PostgreSQL 16 Testcontainers.
+Frontend: npm run build -> exit 0; npm run lint -> exit 0.
+Build emitted existing zod comment-annotation warnings; build succeeded.
+
+New scenarios: 7. Existing A-unavailable test extended to bulk-direct.
+Real B/C/D financial services, fixture team/project metadata, test-only A authorization.
+FinancialIntegrationSupport checks IC-1..4 after every financial scenario.
+
+kr.ac.dankook.launch.settle.reward.RewardDeliveryUnavailableIntegrationTest: tests=1, failures=0, errors=0, skipped=0, timestamp=2026-12-05T06:41:08.825Z
+  PASS missingAImplementationRejectsAllMutationsWithoutRecords()
+
+kr.ac.dankook.launch.settle.reward.RewardDeliveryIntegrationTest: tests=17, failures=0, errors=0, skipped=0, timestamp=2026-12-05T06:41:08.207Z
+  PASS existingBMyPledgesApiShowsFailedCodeEditResendAndBulkDirectOnlyToOwner()
+  PASS bulkDirectSkipsExistingEmailAndDirectAndReplaysWithoutChangingThem()
+  PASS editWithoutResendPreservesHistoryAndOptionalResendUsesNewCode()
+  PASS canceledPledgeAndCanceledBenefitCannotReceiveRewards()
+  PASS concurrentBulkDirectWithOppositeOrderHasNoDuplicateOrDeadlock()
+  PASS failedMailKeepsCodeAndResendAppendsSuccessfulAttempt()
+  PASS invalidTargetsAndProjectStatesAreRejectedAndReleasedIsIndependentOfPayout()
+  PASS emailCreatesOneDeliveryAndImmutableHistoryBeforeSettlementPayout()
+  PASS concurrentResendsSerializeAttemptNumbersWithoutOverwritingHistory()
+  PASS concurrentDuplicateCreatesOnlyOneDeliveryAndOneLog()
+  PASS invalidBulkTargetRollsBackWholeSelectionAndCanceledTargetsAreRejected()
+  PASS logInsertFailureRollsBackCreationAndEditResendTogether()
+  PASS directHasNoEmailLogAndRejectsResendWithoutChangingData()
+  PASS bulkHttpValidatesInputSecurityAndReturnsCounts()
+  PASS apiContractsEnforceMembershipCsrfInputsAndProjectScopedDeliveryIds()
+  PASS secondBulkInsertFailureRollsBackEarlierInsertAndRetryCreatesAll()
+  PASS bulkDirectRacingIndividualEmailPreservesExactlyOneResultPerBenefit()
+
+B GET /api/me/pledges uses its actual controller/service through MockMvc; B production source unchanged.
+No reward browser/UI run. No actual A team-removal integration, SMTP, full TS-10 or load benchmark.
+Explicit selection replay skips existing delivery; automatic code assignment Q1-Q3 remains pending.

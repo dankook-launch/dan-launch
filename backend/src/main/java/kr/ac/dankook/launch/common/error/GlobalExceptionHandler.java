@@ -27,7 +27,8 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(BusinessException.class)
   ResponseEntity<ApiError> business(BusinessException e) {
     return ResponseEntity.status(e.code().status())
-        .body(new ApiError(e.code().name(), e.getMessage(), e.details(), Map.of()));
+        .body(new ApiError(e.code().name(), e.getMessage(), e.details(),
+            e instanceof InputValidationException input ? input.fields() : Map.of()));
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)

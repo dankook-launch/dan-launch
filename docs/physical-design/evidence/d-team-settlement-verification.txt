@@ -1,0 +1,22 @@
+2026-12-04 Asia/Seoul: team settlement view verification
+origin/main=7998d11; parent PR32 c1cacba; A #5 OPEN; production TeamAuthorization absent
+Branch feat/D-05-team-settlement-view
+Runtime Java21 / Gradle8.14.3 / PostgreSQL16
+Backend full suite: {'tests': 95, 'failures': 0, 'errors': 0, 'skipped': 0}
+kr.ac.dankook.launch.settle.settlement.TeamSettlementIntegrationTest: 5 PASS
+  PASS ongoingHasNullConfirmedAmountAndNoSettlementOrRefunds()
+  PASS accessRequiresActiveProjectMembershipEvenForAdminAndMissingProjectIs404()
+  PASS failedWithNoPledgesReportsZeroAndReleasedCanRemainPending()
+  PASS failedRefundProgressIncludesCompletedPledgesAndExcludesCancellationAndRegistration()
+  PASS successfulPayoutShowsOnlyOwnProjectAmountsRecipientAndJobs()
+kr.ac.dankook.launch.settle.settlement.SettlementUnavailableIntegrationTest: 2 PASS
+  PASS missingTeamAuthorizationPreservesPendingMoneyAndReturns503WithoutJob()
+  PASS missingAuthorizationNeverExposesTeamFinancialData()
+Frontend build/lint: PASS; existing zod comment warning
+Jar build: PASS
+Chromium contract UI tests: 5 PASS with intercepted fixture responses; NOT actual A integration
+Chromium live API: 1 PASS; admin login, missing A authorization BUSY503, no financial data, retry503
+Financial integration uses actual B/C/D with test-only A authorization; IC1..4 zero after each test
+Actual A permissions, ProjectManageHeader/useProjectManage/useReleaseMutation, successful team UI E2E and full demo: NOT VERIFIED
+Screenshots clearly separated by contract/live suffix. Temporary verification app/database cleaned after checks.
+Remote CI evidence is separate in PR Checks.

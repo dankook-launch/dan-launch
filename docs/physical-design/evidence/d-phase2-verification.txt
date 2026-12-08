@@ -1,0 +1,20 @@
+2026-12-04 D Phase 2 local verification
+Java 21.0.13.1 / PostgreSQL 16 / Gradle 8.14.3
+kr.ac.dankook.launch.PhaseZeroIntegrationTest: 5 tests, 0 failed, 0 skipped
+kr.ac.dankook.launch.pledge.BenefitCalculatorTest: 8 tests, 0 failed, 0 skipped
+kr.ac.dankook.launch.pledge.PledgeIntegrationTest: 15 tests, 0 failed, 0 skipped
+kr.ac.dankook.launch.settle.FinancialIntegrationTest: 5 tests, 0 failed, 0 skipped
+kr.ac.dankook.launch.settle.closing.ClosingIntegrationTest: 11 tests, 0 failed, 0 skipped
+kr.ac.dankook.launch.settle.refund.RefundBatchIntegrationTest: 8 tests, 0 failed, 0 skipped
+kr.ac.dankook.launch.settle.refund.RefundServiceImplTest: 10 tests, 0 failed, 0 skipped
+kr.ac.dankook.launch.wallet.PortValidationTest: 2 tests, 0 failed, 0 skipped
+kr.ac.dankook.launch.wallet.WalletIntegrationTest: 8 tests, 0 failed, 0 skipped
+kr.ac.dankook.launch.wallet.WalletQueryIntegrationTest: 5 tests, 0 failed, 0 skipped
+
+Frontend build/lint: PASS
+Chromium real-server admin refund E2E: 1 PASS (single + bulk retry, 409 duplicate, balance chip, reload)
+Fixture: A project/team and failed project state via test SQL; actual charge/pledge/refund APIs and ledger. Not full demo loader.
+IC-1: 0 rows
+IC-2: 0 rows
+IC-3: 0 rows
+IC-4: 0 rows

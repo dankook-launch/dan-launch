@@ -7,7 +7,7 @@ import kr.ac.dankook.launch.common.code.RefundReason;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-/** Phase 0 초안: 공통 V1 및 실제 PostgreSQL을 사용한 검증은 Phase 1에서 수행한다. */
+/** V1 기준 즉시 환불 저장소. 기존 환불의 배치 재실행과 구분한다. */
 @Repository
 public class RefundRepository {
     private final NamedParameterJdbcTemplate jdbc;
