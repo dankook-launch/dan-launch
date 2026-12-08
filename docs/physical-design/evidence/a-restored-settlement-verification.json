@@ -1,0 +1,35 @@
+{
+  "fixture": "real A teams/membership/delegation + SQL project/closing metadata + real B/C/D financial APIs",
+  "checks": [
+    "real charge/pledges/refund with DONE+FAILED+PENDING refunds and PENDING settlement",
+    "backup connection failure preserves previous archives and removes unfinished file",
+    "custom archive published with 0600 permissions; 14-day cleanup excludes unrelated files",
+    "same-day backups have distinct filenames",
+    "source database restore is refused without changes",
+    "invalid archive is rejected before creating a database",
+    "restore preserves refund states; existing destination is never overwritten",
+    "restored transfer append-only trigger still rejects UPDATE",
+    "restored real app resumes only two open refunds; DONE stays single-payment and retry is idempotent",
+    "restored A delegation selects current leader; payout/fee occur once and repeat is rejected",
+    "new payment after restore advances the restored identity sequence",
+    "IC-1..4 remain zero after recovery; source database is unchanged",
+    "integrity checker exits nonzero for deliberate corruption in a separate test clone"
+  ],
+  "postgres": "16.16 (Debian 16.16-1.pgdg13+1)",
+  "source_integrity": "IC-1|0\nIC-2|0\nIC-3|0\nIC-4|0",
+  "backup_seconds": 0.51,
+  "archive_bytes": 68292,
+  "restore_and_integrity_seconds": 0.965,
+  "restore_output": "IC-1|0\nIC-2|0\nIC-3|0\nIC-4|0\nRestored and verified: launch_restore. Application remains unchanged.",
+  "resume_refunds_seconds": 0.53,
+  "restored_settlement": {
+    "status": "PAID",
+    "fee": 60,
+    "net": 940,
+    "recipient": "current leader after restored A delegation",
+    "repeat_status": 409
+  },
+  "restored_final_integrity": "IC-1|0\nIC-2|0\nIC-3|0\nIC-4|0",
+  "public_table_counts": "20",
+  "artifacts": "C:\\Users\\yd103\\AppData\\Local\\Temp\\dan-launch-backup-rehearsal-wtpfniz8"
+}
