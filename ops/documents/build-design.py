@@ -62,7 +62,7 @@ def main():
     doc=DesignDoc(out/'dan-launch-physical-design.pdf','단국 Launch 물리적 설계서',landscape(A4))
     story=[Spacer(1,85),Paragraph('DANKOOK LAUNCH',styles['h2']),Paragraph('단국 Launch<br/>물리적 설계서',ParagraphStyle('cover',parent=styles['h1'],fontSize=34,leading=48)),
       Spacer(1,28),Paragraph('데이터베이스설계 · 지도교수 나연묵<br/>강동규 · 문형주 · 박세웅 · 정유찬<br/>2026년 12월 8일 | 구현·측정 근거 통합 편집본',styles['body']),
-      Spacer(1,18),Paragraph('19개 업무 테이블 · A/B/C/D 원고 취합 · 실제 측정과 계획 가정 구분',styles['body']),PageBreak(),Paragraph('목차',styles['h1'])]
+      Spacer(1,18),Paragraph('20개 업무 테이블 · A/B/C/D 원고 취합 · 실제 측정과 계획 가정 구분',styles['body']),PageBreak(),Paragraph('목차',styles['h1'])]
     toc=TableOfContents();toc.levelStyles=[ParagraphStyle('toc',parent=styles['body'],leading=13,spaceAfter=4)]
     story += [toc,PageBreak()]
     combined=['# 단국 Launch 물리적 설계서\n\n데이터베이스설계 / 나연묵 교수 / 강동규·문형주·박세웅·정유찬\n\n편집일: 2026-12-08\n\n## 목차\n']
@@ -122,7 +122,7 @@ def update_application(original,out,styles):
     flow=[Paragraph('1. 개요',styles['h1']),para('단국 Launch는 단국대학교 학생 팀이 디지털 제품, 공연, 출판물, 기타 교내 행사의 제작비를 모으는 목표 달성형 펀딩 서비스다. 회원은 가상 지갑을 충전해 후원하고, 후원 금액과 프로젝트의 혜택 지급 방식에 따라 혜택을 받는다. 모집을 마치면 성공 프로젝트는 수수료를 공제해 대표에게 정산하고, 목표 미달 프로젝트는 유효 후원금을 전액 반환한다.'),
       para('이 문서는 PC 웹의 역할별 메뉴, 주요 화면 흐름, 화면 구성과 동작을 정의한다. 화면 ID UI-01~UI-11은 요구사항명세서 7.2절을 따르고, 기능 요구사항 ID는 6.1절을 참조한다. 같은 ID 아래의 탐색·상세 또는 운영·수입은 각각 하위 화면이다.'),
       para('그림은 Figma로 제작한 UI시안이며, 본문과 그림의 차이는 6장에 정리한다. 화면의 이름, 금액, 코드와 링크는 시연용 데이터다.'),Paragraph('1.1 구현 환경',styles['h2'])]
-    rows=[['구분','확정 구현 (2026-12-08)'],['사용자 환경','PC 웹 브라우저, 한국어 UI. 원 시안은 1440px 데스크톱 기준.'],['프론트엔드','React 19.2 · TypeScript 5.9 · Vite 7.2 · Tailwind CSS 4. React Router 7, TanStack Query 5. Node.js ≥22.12.'],['애플리케이션 서버','Java 21 · Spring Boot 3.5.16 · Spring JDBC · Spring Security. 서버 세션·CSRF·현재 팀 권한 및 트랜잭션. HikariCP 최대 10, lock_timeout 5초.'],['데이터베이스','PostgreSQL 16 · UTF8 · Asia/Seoul 기준. 19개 업무 테이블, Flyway 마이그레이션. 금액 BIGINT 원 단위, 수수료 NUMERIC.']]
+    rows=[['구분','확정 구현 (2026-12-08)'],['사용자 환경','PC 웹 브라우저, 한국어 UI. 원 시안은 1440px 데스크톱 기준.'],['프론트엔드','React 19.2 · TypeScript 5.9 · Vite 7.2 · Tailwind CSS 4. React Router 7, TanStack Query 5. Node.js ≥22.12.'],['애플리케이션 서버','Java 21 · Spring Boot 3.5.16 · Spring JDBC · Spring Security. 서버 세션·CSRF·현재 팀 권한 및 트랜잭션. HikariCP 최대 10, lock_timeout 5초.'],['데이터베이스','PostgreSQL 16 · UTF8 · Asia/Seoul 기준. 20개 업무 테이블, Flyway 마이그레이션. 금액 BIGINT 원 단위, 수수료 NUMERIC.']]
     cell=ParagraphStyle('appcell',parent=b,fontSize=8,leading=12,spaceAfter=0)
     def make_table(rows,widths):
         t=LongTable([[Paragraph(inline(c),cell) for c in row] for row in rows],colWidths=widths)

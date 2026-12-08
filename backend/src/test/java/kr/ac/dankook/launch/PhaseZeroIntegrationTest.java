@@ -60,7 +60,7 @@ class PhaseZeroIntegrationTest {
                 "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND"
                     + " table_name<>'flyway_schema_history' AND table_type='BASE TABLE'",
                 Integer.class))
-        .isEqualTo(19);
+        .isEqualTo(20);
     assertThat(
             jdbc.queryForObject(
                 "SELECT count(*) FROM member WHERE role='ADMIN' AND privacy_consent_at IS NOT NULL",
