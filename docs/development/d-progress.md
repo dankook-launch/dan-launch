@@ -1,5 +1,11 @@
 # D 작업 진행 기록
 
+## 2026-12-08 — A 연동 리뷰 지적 수정
+
+A 후속 브랜치에서 PR #40의 `587953f`에 최신 main `b7a4626`을 통합하고 두 문서 충돌의 양쪽 기록을 보존했다. 계약 테스트에 실제 A 관리 프레임이 요구하는 ProjectManage fixture를 추가했다. live 테스트는 기존 고정 ID/A 부재 503 기대를 제거하고 `e2e/reward-access.spec.ts`의 실제 403 검증 3개를 재사용한다. API/브라우저는 Playwright의 baseURL을 함께 사용한다.
+
+D 설정의 계약 6개 + 실제 권한 3개 = 9개 통과, frontend build/lint·단위 테스트 9개 통과. PR #40을 main에 대신 병합하지 않고 D 브랜치 대상 수정 PR로 제공한다. Q3는 C/D 추가 답변이 없어 합의 대기를 유지한다.
+
 ## 2026-12-05 — PR #38 → #39 순차 머지 및 리워드 UI
 
 사용자 요청에 따라 #38의 push/PR backend·frontend CI SUCCESS를 확인하고 `cc9a595`로 squash merge했다. #39는 부모 #38 커밋을 제외한 조회·CSV 커밋만 최신 main에 rebase했다. 재배치 head `035d16d`는 이전 head와 파일 내용이 같으며 새 push/PR CI 4개가 모두 SUCCESS인 뒤 `6a53075`로 squash merge했다. 두 PR은 자동 종료 참조 없이 통합했고 #16/#20은 OPEN을 재확인했다.

@@ -95,3 +95,9 @@ PR #43 head `05ee7ef`의 push·PR backend/frontend CI 4건 성공, 사용자 공
 - #20의 복구 리허설에 실제 A 팀 생성·회원 가입·팀원 추가·복구 후 대표 위임을 연결했다. 이전 A 부재 503 기대를 현재 대표 지급 성공·중복 재시도 거부 검증으로 교체했다.
 - Linux 백업 볼륨으로 Docker Desktop에서도 POSIX 0600을 검증한다. PostgreSQL 초기화 임시 서버를 준비 완료로 오인하는 경합과 자동 삭제 컨테이너/볼륨 정리 경합을 보완했다.
 - 이 작업의 범위는 실제 A 권한/대표와 복구 정산 연동이다. SQL로 준비한 프로젝트·판정 상태, 운영 계정 권한 전환과 전체 시연을 구분한다. 최종 수치는 `docs/physical-design/evidence/a-restored-settlement-verification.json`에 보존한다.
+
+## 후속 — PR #40 테스트 실제 수정
+
+- #47은 공유 확인·CI 4건 성공 후 `b7a4626`으로 병합하고 #20의 A 복구 연동 항목을 완료 표시했다.
+- D `587953f` 기준 별도 브랜치에 최신 main을 통합하고 두 문서 충돌의 기록을 모두 보존했다. A ProjectManage fixture를 계약 테스트에 반영하고 503 live 테스트를 A 실제 권한 테스트 재사용으로 교체했다. Playwright baseURL을 공통으로 사용해 별도 D 포트에서도 테스트 데이터와 브라우저가 같은 서버를 사용한다.
+- D 설정 계약 6개·live 3개 통과, frontend build/lint·단위 테스트 9개 통과. D 브랜치 대상 수정 PR로 제공하며 PR #40의 main 병합 및 Q3 합의 완료를 뜻하지 않는다.

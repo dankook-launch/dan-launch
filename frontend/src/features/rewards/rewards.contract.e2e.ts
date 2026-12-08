@@ -75,6 +75,23 @@ async function setup(page: Page) {
             status === 403 ? '권한이 없습니다.' : '잠시 후 다시 시도해 주세요.',
         },
       });
+    if (path === '/api/manage/projects/12' && request.method() === 'GET')
+      return route.fulfill({
+        json: {
+          projectId: 12, teamId: 1, teamName: '계약 검증팀', myRole: 'MEMBER',
+          status: state.enabled ? 'SUCCEEDED' : 'ONGOING',
+          form: {
+            name: '리워드 계약 검증', tagline: '소개', category: 'DIGITAL',
+            imageUrl: 'https://example.test/image', videoUrl: 'https://example.test/video',
+            demoUrl: null, problemDescription: '문제', progressStage: '베타',
+            goalAmount: 10000, startAt: time, endAt: '2026-12-10T03:00:00Z',
+            releaseDueDate: '2027-01-01', benefitPolicy: 'CUMULATIVE',
+          },
+          editableFields: [], benefitCount: 2, regFeePaid: true, regFeeAmount: 10000,
+          canRequestReview: false, confirmedAmount: state.enabled ? 20000 : null,
+          judgedAt: state.enabled ? time : null, releasedAt: null, releaseUrl: null,
+        },
+      });
     if (path === '/api/auth/me')
       return route.fulfill({
         json: {
