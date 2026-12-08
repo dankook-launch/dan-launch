@@ -14,6 +14,11 @@ import {
 } from '@/shared/ui';
 import { label } from '@/shared/lib/format';
 import { useSettlement } from '../api';
+import {
+  useProjectManage,
+  ProjectManageHeader,
+  ReleasePanel,
+} from '@/features/project-manage';
 
 function publicUrl(value: string | null) {
   if (!value) return null;
@@ -28,6 +33,7 @@ function publicUrl(value: string | null) {
 export default function SettlementPage() {
   const id = Number(useParams().projectId);
   const query = useSettlement(id);
+  const project = useProjectManage(id);
   if (!Number.isSafeInteger(id) || id <= 0) return <NotFound />;
   if (query.isPending) return <Spinner />;
   if (query.isError)
@@ -41,6 +47,8 @@ export default function SettlementPage() {
   const releaseUrl = publicUrl(d.releaseUrl);
   return (
     <div className="space-y-6">
+      {project.data && <ProjectManageHeader project={project.data} />}
+      {project.isError && <ErrorBox error={project.error} />}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1>펀딩 결과·정산</h1>
         <Button
@@ -219,10 +227,9 @@ export default function SettlementPage() {
           ) : (
             <>
               <p>출시·공개 등록은 정산 지급과 별개로 진행합니다.</p>
+              {d.isLeader && <ReleasePanel projectId={id} />}
               <p className="text-muted">
-                {d.isLeader
-                  ? '출시·공개 등록 기능은 준비 중입니다.'
-                  : '대표만 출시·공개를 등록할 수 있습니다.'}
+                {!d.isLeader && '대표만 출시·공개를 등록할 수 있습니다.'}
               </p>
             </>
           )}
