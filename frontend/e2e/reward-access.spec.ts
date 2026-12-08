@@ -6,8 +6,8 @@ for (const actor of ['outsider', 'former-member', 'admin'] as const) {
   test(`리워드 관리 접근 거부: ${actor}`, async ({
     browser,
     playwright,
+    baseURL,
   }, info) => {
-    const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:5173';
     const contexts: APIRequestContext[] = [];
     async function context() {
       const c = await playwright.request.newContext({ baseURL });
@@ -56,7 +56,7 @@ for (const actor of ['outsider', 'former-member', 'admin'] as const) {
           tagline: '권한 검증',
           category: 'DIGITAL',
           imageUrl: 'https://example.test/image',
-            videoUrl: 'https://example.test/video',
+          videoUrl: 'https://example.test/video',
           demoUrl: null,
           problemDescription: '실제 권한 연동 검증',
           progressStage: '베타',

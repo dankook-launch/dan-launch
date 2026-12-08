@@ -57,3 +57,11 @@ A_VALIDATE_D_PR40=1 npx playwright test e2e/reward-access.spec.ts e2e/project-li
 기본 URL은 `http://localhost:5173`, 별도 포트는 `E2E_BASE_URL`로 지정한다. lifecycle의 실제 마감 대기는 개발 서버 `APP_SCHEDULER_DELAY_MS=1000`을 사용했다. 관리자 로그인은 기존 `E2E_ADMIN_EMAIL`/`E2E_ADMIN_PASSWORD` 설정을 따른다. 초기 실행에서 fixture의 필수 videoUrl 누락으로 3건이 실패했고 유효 URL을 넣은 최종 실행은 모두 통과했다.
 
 이 테스트는 빈 초안에 대한 최초 접근 차단과 실제 권한 회수를 검사한다. 이미 렌더링된 후원자 개인정보의 캐시 제거·동시 탈퇴 경합을 검증했다고 주장하지 않는다. D의 기존 `rewards.live.e2e.ts`는 여전히 오래된 503 가정이므로 D에서 제거/교체해야 한다. 새 권한 테스트와 기존 lifecycle 성공 흐름을 재사용할 수 있으며, 기존 계약 fixture 수정 패치도 여전히 필요하다. Q3 계약 확인 및 운영 구현은 별도 대기다.
+
+## 후속: D 브랜치 대상 실제 수정
+
+`test/A-pr40-test-integration`에서 D `587953f`에 main `b7a4626`을 통합하고 문서 충돌을 양쪽 기록 보존으로 해결했다. 계약 fixture를 실제 소스에 반영하고, `rewards.live.e2e.ts`는 기존 503 코드를 제거해 A의 실제 권한 테스트를 import하도록 교체했다. 테스트 내부의 환경변수 URL을 Playwright baseURL fixture로 바꿔 D 전용 설정과 기본 A 설정 모두에서 API와 브라우저가 같은 서버를 사용한다.
+
+D 전용 Playwright 설정으로 계약 6개·실제 서버 권한 3개 합계 9개 통과, build/lint 및 단위 테스트 9개 통과. 변경 PR의 base는 `feat/D-reward-ui`다. 최신 main 통합으로 변경 목록에 이미 main에 병합된 A 작업들이 포함되며, 새 테스트 수정과 구분해야 한다. 이 수정 PR을 적용해도 PR #40 자체는 main 병합 대기로 남는다. Q3에 대한 C/D 답변이나 합의는 추가되지 않았다.
+
+기본 A 설정에서도 `E2E_BASE_URL=http://127.0.0.1:5175 A_VALIDATE_D_PR40=1`로 권한 3개 + lifecycle 1개가 통과했다. lifecycle 49.8초, 전체 1.0분이며 실제 정산·출시·리워드 입력/재발송·CSV·B 코드 표시·IC-1~4 0건을 확인했다.
