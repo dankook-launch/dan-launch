@@ -43,11 +43,17 @@ export default function LoginPage() {
         로그인하고 단국대의 새로운 도약에 함께해요.
       </p>
       <Card>
+        {params.get('signup') === '1' && (
+          <p role="status" className="mb-5 text-brand-700">
+            가입이 완료되었습니다. 로그인해 주세요.
+          </p>
+        )}
         <form onSubmit={handleSubmit(submit)} className="space-y-5">
           {error !== undefined && <ErrorBox error={error} />}
           <Field htmlFor="email" label="이메일" error={errors.email?.message}>
             <Input
               id="email"
+              data-testid="login-email"
               type="email"
               autoComplete="username"
               {...register('email')}
@@ -60,12 +66,18 @@ export default function LoginPage() {
           >
             <Input
               id="password"
+              data-testid="login-password"
               type="password"
               autoComplete="current-password"
               {...register('password')}
             />
           </Field>
-          <Button type="submit" loading={isSubmitting} className="w-full">
+          <Button
+            data-testid="login-submit"
+            type="submit"
+            loading={isSubmitting}
+            className="w-full"
+          >
             로그인
           </Button>
         </form>

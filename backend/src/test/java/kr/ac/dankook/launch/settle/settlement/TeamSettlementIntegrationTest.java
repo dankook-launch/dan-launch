@@ -19,40 +19,11 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.*;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
-@Import(TeamSettlementIntegrationTest.TeamPortConfig.class)
 class TeamSettlementIntegrationTest extends FinancialIntegrationSupport {
     @Autowired TeamSettlementQueryService queries;
     @Autowired ClosingService closing;
     @Autowired SettlementService settlements;
     @Autowired RefundBatchService batch;
-
-    /** A 미구현으로 조회 권한/대표 계약만 테스트에서 제공. 운영 코드에는 포함되지 않는다. */
-    @TestConfiguration
-    static class TeamPortConfig {
-        @Bean TeamAuthorization teamSettlementTestAuthorization(NamedParameterJdbcTemplate jdbc) {
-            return new TeamAuthorization() {
-                public long requireProjectMember(long member, long project) {
-                    var ids = jdbc.queryForList("SELECT team_id FROM project WHERE project_id=:id", Map.of("id", project), Long.class);
-                    if (ids.isEmpty()) throw new BusinessException(CommonErrorCode.NOT_FOUND);
-                    if (roleInProject(member, project).isEmpty()) throw new BusinessException(CommonErrorCode.FORBIDDEN);
-                    return ids.getFirst();
-                }
-                public Optional<String> roleInProject(long member, long project) {
-                    return jdbc.queryForList("""
-                            SELECT tm.role FROM team_member tm JOIN project p ON p.team_id=tm.team_id
-                            WHERE p.project_id=:project AND tm.member_id=:member AND tm.status='ACTIVE'
-                            """, Map.of("project", project, "member", member), String.class).stream().findFirst();
-                }
-                public long currentLeaderOf(long team) {
-                    return jdbc.queryForObject("SELECT member_id FROM team_member WHERE team_id=:id AND status='ACTIVE' AND role='LEADER'", Map.of("id", team), Long.class);
-                }
-                public void requireActiveMember(long m, long t) { throw new UnsupportedOperationException(); }
-                public void requireLeader(long m, long t) { throw new UnsupportedOperationException(); }
-                public long requireProjectLeader(long m, long p) { throw new UnsupportedOperationException(); }
-                public boolean isActiveMember(long m, long t) { throw new UnsupportedOperationException(); }
-            };
-        }
-    }
 
     void join(long project, long member, String role) {
         jdbc.update("""

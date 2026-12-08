@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 
-@Import(RewardDeliveryIntegrationTest.TeamConfig.class)
+
 class RewardQueryIntegrationTest extends FinancialIntegrationSupport {
     @Autowired RewardQueryService query;
     @Autowired RewardDeliveryService deliveries;
