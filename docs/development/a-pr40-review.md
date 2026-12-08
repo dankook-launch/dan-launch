@@ -35,3 +35,25 @@
 - C PR #29의 A 가입·팀·프로젝트·심사 부재 설명도 과거 상태다. C 준비 검사는 #13에서 통과했다. C 전체 17단계 자동화는 별개로 남는다.
 - Q3는 [A 계약 검토안](a-q3-contract-review.md)에 입력 바인딩·실패 경합·권한·보관과 C/D 확인 항목을 구체화했다. A 검토가 C/D 합의 완료를 뜻하지 않는다.
 - 이번 리뷰로 D PR을 대신 병합하거나 D/C 이슈 전체를 종료하지 않는다.
+
+## 후속: 실제 권한 거부 E2E 구현 (2026-12-08)
+
+`frontend/e2e/reward-access.spec.ts`에 실제 API로 회원·팀·초안 프로젝트를 준비하는 테스트를 추가했다. 외부 회원, 탈퇴한 팀원, 비소속 관리자 각각에 대해 아래를 검사한다. 고정 프로젝트 ID나 API mock을 사용하지 않는다.
+
+- 소유자의 관리 조회·리워드 그룹·목록·CSV는 200. 탈퇴 시나리오는 해당 팀원도 탈퇴 전 네 조회가 200임을 확인한다.
+- 비소속/탈퇴 후 같은 네 API는 403/FORBIDDEN이며 CSV 다운로드 헤더와 비공개 프로젝트명을 반환하지 않는다.
+- 실제 브라우저는 A 관리 프레임의 403을 표시한다. 재시도도 403이며 프로젝트 제목·후원자 표·CSV 버튼을 노출하지 않고 D 리워드 조회를 시작하지 않는다.
+
+검증 결과: main `231b64d` 기반에서 3/3 통과. 별도 checkout의 main `ddf4d6c` + D `587953f` 조합에서도 동일 테스트 3/3 통과했다. 이 두 main 사이의 #45는 문서만 변경했다. 같은 D 조합에서 `A_VALIDATE_D_PR40=1`의 실제 정산·출시·코드 입력·수정/재발송·CSV·후원자 코드 표시·IC-1~4 0건 흐름도 다시 통과했다(합계 4/4, lifecycle 50.2초). frontend build/lint 및 단위 테스트 9개 통과.
+
+실행: 별도 E2E DB로 backend와 frontend를 기동하고 frontend에서 다음을 실행한다. 기본 CI는 이 브라우저 테스트를 실행하지 않으므로 로컬 실행 결과와 CI 결과를 구분한다.
+
+```sh
+npx playwright test e2e/reward-access.spec.ts --output=test-results/access
+# D PR #40을 적용한 격리 checkout에서만 추가 성공 흐름 실행
+A_VALIDATE_D_PR40=1 npx playwright test e2e/reward-access.spec.ts e2e/project-lifecycle.spec.ts --output=test-results/access-d
+```
+
+기본 URL은 `http://localhost:5173`, 별도 포트는 `E2E_BASE_URL`로 지정한다. lifecycle의 실제 마감 대기는 개발 서버 `APP_SCHEDULER_DELAY_MS=1000`을 사용했다. 관리자 로그인은 기존 `E2E_ADMIN_EMAIL`/`E2E_ADMIN_PASSWORD` 설정을 따른다. 초기 실행에서 fixture의 필수 videoUrl 누락으로 3건이 실패했고 유효 URL을 넣은 최종 실행은 모두 통과했다.
+
+이 테스트는 빈 초안에 대한 최초 접근 차단과 실제 권한 회수를 검사한다. 이미 렌더링된 후원자 개인정보의 캐시 제거·동시 탈퇴 경합을 검증했다고 주장하지 않는다. D의 기존 `rewards.live.e2e.ts`는 여전히 오래된 503 가정이므로 D에서 제거/교체해야 한다. 새 권한 테스트와 기존 lifecycle 성공 흐름을 재사용할 수 있으며, 기존 계약 fixture 수정 패치도 여전히 필요하다. Q3 계약 확인 및 운영 구현은 별도 대기다.
