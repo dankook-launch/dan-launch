@@ -50,22 +50,23 @@
 - [07-redundancy-d](#07-redundancy-d)
 - [08-operations](#08-operations)
 - [09-editors-notes](#09-editors-notes)
+- [10-q3-bulk](#10-q3-bulk)
 
 
 <a id="01-overview"></a>
 
 # 1. 개요
 
-단국 Launch는 교내 팀의 디지털 제품·공연·출판·행사 제작비를 가상 지갑으로 모으는 목표 달성형 펀딩 서비스다. 이 문서는 스키마 설계서 v2.0의 19개 업무 릴레이션을 PostgreSQL 16에 구현한 물리 구조, 제약, 인덱스, 트랜잭션, 권한, 공간 및 운영 근거를 정리한다. 실측과 계획 가정, 병합 구현과 미병합 의존성을 구분한다. 편집 기준일은 2026-12-08이다.
+단국 Launch는 교내 팀의 디지털 제품·공연·출판·행사 제작비를 가상 지갑으로 모으는 목표 달성형 펀딩 서비스다. 이 문서는 스키마 설계서 v2.0의 19개에 Q3 결과 테이블을 추가한 20개 업무 릴레이션을 PostgreSQL 16에 구현한 물리 구조, 제약, 인덱스, 트랜잭션, 권한, 공간 및 운영 근거를 정리한다. 실측과 계획 가정, 병합 구현과 미병합 의존성을 구분한다. 편집 기준일은 2026-12-08이다.
 
 | 담당 | 업무 테이블 | 개수 |
 |---|---|---|
 | A | member, team, team_member, project, review, notice | 6 |
 | B | benefit, pledge, pledge_benefit | 3 |
 | C | wallet, payment, transfer, request_key | 4 |
-| D | job, refund, settlement, settlement_item, delivery, email_log | 6 |
+| D | job, refund, settlement, settlement_item, delivery, email_log, reward_batch | 7 |
 
-Flyway 이력과 IDENTITY 시퀀스는 19개 업무 테이블에 포함하지 않는다. V1은 공통 기준으로 보존하며 V101(A 심사 대기 뷰), V201(B 뷰), V202(B 진행률 인덱스 보강)을 추가 적용한다. 인덱스·CHECK/FK·append-only 트리거는 V1과 후속 마이그레이션을 근거로 한다.
+Flyway 이력과 IDENTITY 시퀀스는 20개 업무 테이블에 포함하지 않는다. V1은 공통 기준으로 보존하며 V101(A 심사 대기 뷰), V201(B 뷰), V202(B 진행률 인덱스 보강), V301(C Q3 입력 바인딩), V401(D 일괄 결과)을 추가 적용한다. 인덱스·CHECK/FK·append-only 트리거는 V1과 후속 마이그레이션을 근거로 한다.
 
 ## 1.1 구현 환경
 
@@ -97,7 +98,7 @@ Spring Security 세션 + CSRF → REST Controller → 업무 Service
                                  D 마감·환불·정산·리워드
         | Spring JDBC / HikariCP 10 / 업무 트랜잭션
         v
-PostgreSQL 16: 19 업무 테이블 + 인덱스 + 뷰 + 제약·트리거
+PostgreSQL 16: 20 업무 테이블 + 인덱스 + 뷰 + 제약·트리거
         ^
 60초 스케줄러: A 모집 시작 / D 마감·환불·정산
 ```
@@ -106,7 +107,7 @@ PostgreSQL 16: 19 업무 테이블 + 인덱스 + 뷰 + 제약·트리거
 
 ## 1.3 편집 기준과 검증 범위
 
-A #1·5·9·13은 병합되었다. 실제 A/B/C/D 통합 테스트 157개 및 브라우저 A 담당 흐름을 통과했다. D PR #40 UI는 격리 checkout에서 검증했으며 main의 미병합 의존성이다. Q3 코드 자동 일괄 배정·C 전체 17단계 자동화는 완료로 표시하지 않는다. 역할별 과거 원고의 당시 미구현 표시는 측정 시점 기록으로 보존하고 현재 상태는 이 절과 `../development/a-integration-verification.md`를 우선한다.
+A #1·5·9·13·17 및 D PR #40은 main에 병합되었다. Q3 API/UI는 사용자 지시로 구현해 로컬 회귀와 실제 브라우저 재시도를 검증했다. 현재 변경은 PR 검토 대상이며 C 전체 17단계 자동화는 후속 작업이다. 역할별 과거 원고는 측정 시점 기록으로 보존한다. 현재 Q3 스키마·트랜잭션은 10장, 계약은 `../development/q3-implementation.md`를 우선한다.
 
 
 
@@ -1060,47 +1061,54 @@ DB 제약과 여러 행·테이블을 확인하는 서비스 규칙을 구분한
 
 # 4.1 통합 트랜잭션/릴레이션 교차표
 
-19개 업무 릴레이션 전체를 포함한다. R=읽기, I=삽입, U=수정, D=삭제, (S)=FOR SHARE, (X)=FOR UPDATE. 상위 업무 행에는 포트 호출로 발생하는 쓰기도 포함한다. 이것이 다른 역할의 테이블을 직접 수정해도 된다는 뜻은 아니다. C 원장 잠금은 LedgerService에서만 한다.
+20개 업무 릴레이션 전체를 포함한다. R=읽기, I=삽입, U=수정, D=삭제, (S)=FOR SHARE, (X)=FOR UPDATE. 상위 업무 행에는 포트 호출로 발생하는 쓰기도 포함한다. 이것이 다른 역할의 테이블을 직접 수정해도 된다는 뜻은 아니다. C 원장 잠금은 LedgerService에서만 한다.
 
-출처: 공통 6.3·7·14장, A 상세 A.3~A.4, B의 04-1-transactions-b.md, C 실제 구현, D 상세 D.2~D.4. 2026-12-08 A 원고와 실제 통합 검증으로 A 행을 대조했다. #13 실제 가입·심사·후원·정산·출시·리워드 연동은 통과했으며, D 미병합 UI·일괄 코드 배정과 C 전체 17단계 자동화는 별도 상태다.
+출처: 공통 6.3·7·14장, A 상세 A.3~A.4, B의 04-1-transactions-b.md, C 실제 구현, D 상세 D.2~D.4. 2026-12-08 A 원고와 실제 통합 검증으로 A 행을 대조했다. #13 실제 가입·심사·후원·정산·출시·리워드 연동은 통과했으며, D UI는 main에 병합되었고 Q3 일괄 코드 배정은 이번 구현 대상이다. C 전체 17단계 자동화는 후속 작업이다.
 
-| 트랜잭션 | member | team | team_member | project | review | notice | benefit | pledge | pledge_benefit | wallet | payment | transfer | request_key | job | refund | settlement | settlement_item | delivery | email_log |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| A 가입 | I |  |  |  |  |  |  |  |  | I |  |  |  |  |  |  |  |  |  |
-| A 팀 생성 |  | I | I |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| A 팀원 추가·제거·대표 위임 | R | R(X) | R I U |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| A 프로젝트 작성·수정 |  | R(X) | R | R I U(X) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| A 심사 요청·등록비 |  | R(X) | R | R U(X) | I |  | R |  |  | R U(X) | I | I |  |  |  |  |  |  |  |
-| A 심사 승인·보완 | R |  |  | R U(X) | R U |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| A 심사 반려·등록비 반환 | R |  |  | R U(X) | R U |  |  |  |  | R U(X) | R | I |  |  | I U |  |  |  |  |
-| A 모집 시작 |  |  |  | R U(X) |  |  |  |  |  | R I |  |  |  |  |  |  |  |  |  |
-| A 소식 작성 |  | R(X) | R | R(X) |  | I |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| A 출시 등록 |  | R(X) | R | R U(X) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| B 목록 |  | R |  | R |  |  |  | R |  |  |  |  |  |  |  |  |  |  |  |
-| B 상세·혜택 미리보기 |  | R | R | R |  |  | R | R |  |  |  |  |  |  |  |  |  |  |  |
-| B 후원 미리보기 |  |  |  | R |  |  | R |  |  | R |  |  |  |  |  |  |  |  |  |
-| B 혜택 편집 |  |  | R | R(X) |  |  | R D I |  |  |  |  |  |  |  |  |  |  |  |  |
-| B 후원 확정 | R |  |  | R(S) |  |  | R U(X) | I | I | R U(X) | I | I | I R U |  |  |  |  |  |  |
-| B 후원 결과 |  |  |  | R |  |  | R | R | R | R |  |  |  |  |  |  |  |  |  |
-| B 후원 취소 |  |  |  | R(S) |  |  | R U(X) | R U(X) | R U | R U(X) | R | I | I R U |  | I U |  |  |  |  |
-| B 내 후원 |  |  |  | R |  |  | R | R | R |  | R |  |  |  | R |  |  | R |  |
-| C 충전 |  |  |  |  |  |  |  |  |  | R U(X) | I R | I | I R U |  |  |  |  |  |  |
-| C 잔액·지갑 ID |  |  |  |  |  |  |  |  |  | R |  |  |  |  |  |  |  |  |  |
-| C 회원 거래 내역 |  |  |  | R |  |  |  | R |  | R | R | R |  |  | R | R |  |  |  |
-| C 관리자 수입 |  |  |  | R |  |  |  | R |  | R | R | R |  |  | R | R |  |  |  |
-| C 실패 요청 기록 (별도 TX) |  |  |  |  |  |  |  |  |  |  |  |  | I |  |  |  |  |  |  |
-| D 마감 판정·대상 생성 |  |  |  | R U(X) |  |  |  | R |  |  | R |  |  | I U | I | I |  |  |  |
-| D 환불 실행·재실행 |  |  |  | R |  |  |  | R U |  | R U(X) | R | I |  | I U | R U(X) |  |  |  |  |
-| D 정산 실행·재실행 |  | R(X) | R | R(X) |  |  |  | R |  | R U(X) | R | I |  | I U |  | R U(X) | I |  |  |
-| D 리워드 배정·직접 지급 | R |  | R | R |  |  | R | R | R |  |  |  |  |  |  |  |  | R I U | I |
-| D 리워드 재발송 | R |  | R | R |  |  |  |  |  |  |  |  |  |  |  |  |  | R U(X) | I |
-| D 운영 조회 | R |  |  | R |  |  |  |  |  |  | R | R |  | R | R | R | R |  |  |
-| D IC-1~4 검사 |  |  |  | R |  |  | R | R | R | R |  | R |  |  |  | R | R |  |  |
+| 트랜잭션 | member | team | team_member | project | review | notice | benefit | pledge | pledge_benefit | wallet | payment | transfer | request_key | job | refund | settlement | settlement_item | delivery | email_log | reward_batch |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A 가입 | I |  |  |  |  |  |  |  |  | I |  |  |  |  |  |  |  |  |  |  |
+| A 팀 생성 |  | I | I |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| A 팀원 추가·제거·대표 위임 | R | R(X) | R I U |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| A 프로젝트 작성·수정 |  | R(X) | R | R I U(X) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| A 심사 요청·등록비 |  | R(X) | R | R U(X) | I |  | R |  |  | R U(X) | I | I |  |  |  |  |  |  |  |  |
+| A 심사 승인·보완 | R |  |  | R U(X) | R U |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| A 심사 반려·등록비 반환 | R |  |  | R U(X) | R U |  |  |  |  | R U(X) | R | I |  |  | I U |  |  |  |  |  |
+| A 모집 시작 |  |  |  | R U(X) |  |  |  |  |  | R I |  |  |  |  |  |  |  |  |  |  |
+| A 소식 작성 |  | R(X) | R | R(X) |  | I |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| A 출시 등록 |  | R(X) | R | R U(X) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| B 목록 |  | R |  | R |  |  |  | R |  |  |  |  |  |  |  |  |  |  |  |  |
+| B 상세·혜택 미리보기 |  | R | R | R |  |  | R | R |  |  |  |  |  |  |  |  |  |  |  |  |
+| B 후원 미리보기 |  |  |  | R |  |  | R |  |  | R |  |  |  |  |  |  |  |  |  |  |
+| B 혜택 편집 |  |  | R | R(X) |  |  | R D I |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| B 후원 확정 | R |  |  | R(S) |  |  | R U(X) | I | I | R U(X) | I | I | I R U |  |  |  |  |  |  |  |
+| B 후원 결과 |  |  |  | R |  |  | R | R | R | R |  |  |  |  |  |  |  |  |  |  |
+| B 후원 취소 |  |  |  | R(S) |  |  | R U(X) | R U(X) | R U | R U(X) | R | I | I R U |  | I U |  |  |  |  |  |
+| B 내 후원 |  |  |  | R |  |  | R | R | R |  | R |  |  |  | R |  |  | R |  |  |
+| C 충전 |  |  |  |  |  |  |  |  |  | R U(X) | I R | I | I R U |  |  |  |  |  |  |  |
+| C 잔액·지갑 ID |  |  |  |  |  |  |  |  |  | R |  |  |  |  |  |  |  |  |  |  |
+| C 회원 거래 내역 |  |  |  | R |  |  |  | R |  | R | R | R |  |  | R | R |  |  |  |  |
+| C 관리자 수입 |  |  |  | R |  |  |  | R |  | R | R | R |  |  | R | R |  |  |  |  |
+| C 실패 요청 기록 (별도 TX) |  |  |  |  |  |  |  |  |  |  |  |  | I |  |  |  |  |  |  |  |
+| D 마감 판정·대상 생성 |  |  |  | R U(X) |  |  |  | R |  |  | R |  |  | I U | I | I |  |  |  |  |
+| D 환불 실행·재실행 |  |  |  | R |  |  |  | R U |  | R U(X) | R | I |  | I U | R U(X) |  |  |  |  |  |
+| D 정산 실행·재실행 |  | R(X) | R | R(X) |  |  |  | R |  | R U(X) | R | I |  | I U |  | R U(X) | I |  |  |  |
+| D 리워드 배정·직접 지급 | R |  | R | R |  |  | R | R | R |  |  |  |  |  |  |  |  | R I U | I |  |
+| D 리워드 재발송 | R |  | R | R |  |  |  |  |  |  |  |  |  |  |  |  |  | R U(X) | I |  |
+| D 운영 조회 | R |  |  | R |  |  |  |  |  |  | R | R |  | R | R | R | R |  |  |  |
+| D IC-1~4 검사 |  |  |  | R |  |  | R | R | R | R |  | R |  |  |  | R | R |  |  |  |
 
 공통 피크 가정은 목록 200/분, 상세 300/분, 후원 확정 30/분, 충전 20/분, 마감 배치 1분 주기다. 나머지 행의 실제 빈도는 미측정이다. B의 상세 빈도는 B 보고서의 가정이며 운영 로그로 검증한 수치가 아니다. C의 질의 조건·정렬·인덱스 및 실측 계획은 04-1-transactions-c.md, 04-3-indexes-c.md를 참고한다.
 
 D의 프로젝트 판정 필드와 환불 완료 후 pledge.status 변경은 공통 문서에 명시된 소유권 예외다. team·payment·notice·transfer·settlement_item·email_log의 UPDATE/DELETE는 이 표에 허용하지 않는다. benefit의 DELETE는 DRAFT 혜택 교체에 한정한다.
 
+
+Q3 별도 행은 신규 결과 테이블까지 포함한다. C 선점과 D 업무는 별도 TX이며 업무의 성공/실패 확정은 요청 키 잠금을 유지한다.
+
+| Q3 작업 | 읽기/잠금 | 쓰기 |
+|---|---|---|
+| C 입력 선점 | request_key R | request_key I |
+| D 코드 일괄 배정 | member R, team R(S), team_member R, project R(S), benefit R, pledge R(X), pledge_benefit R(X), request_key R(X), delivery R, reward_batch R | request_key U, delivery I, email_log I, reward_batch I |
 
 
 
@@ -1843,6 +1851,8 @@ settlement/email_log의 실측 평균 행이 모델보다 큰 것은 컬럼 사�
 
 # 4.4 전체 공간 합계 - 담당별 실측 취합
 
+> Q3 이후 업무 테이블은 20개다. 아래 합계는 V301/V401 이전 19개 테이블의 과거 측정값이다. reward_batch 및 request_key 추가 컬럼의 공간 실측은 아직 포함하지 않았다. 새로운 전체 용량으로 사용하지 않는다.
+
 2026-12-08 A 자료를 추가해 19개 업무 테이블의 **담당별 초기 실측 합계 45,301,760B (43.203MiB)**를 산출했다. 서로 다른 fixture·PostgreSQL 패치 버전·갱신 이력의 취합값이며 동일 DB 통합 실측이나 운영 예상 용량으로 표시하지 않는다.
 
 | 담당 | 테이블 수 | 초기 총 B | 조건 |
@@ -2193,7 +2203,7 @@ SELECT pb.pledge_id, b.min_amount, b.name, pb.status AS grant_status, d.method, 
 | 관리자 운영 상세 | GET /api/admin/operations/projects/{projectId} | refund 원납부자/시도/사유, settlement_item, 정산 원장, job | 구현, ADMIN 권한 |
 | 관리자 무결성 | GET /api/admin/integrity | IC-1~4, 지갑·자리·보관·정산 위반 | 구현. 네 검사를 같은 SQL 문 스냅샷에서 조회 |
 | 개발팀 혜택별 후원자 | GET /api/manage/projects/{projectId}/rewards/groups, /rewards | project + benefit/pledge_benefit/pledge/member + delivery/email_log, 금액/상태 필터 | 구현·Q1 확정. ONGOING 읽기 전용, SUCCEEDED/RELEASED 지급 가능, 나머지 빈 대상. A는 테스트 대역 |
-| 개발팀 CSV | GET /api/manage/projects/{projectId}/rewards.csv | 같은 권한/대상, 상태 ALL, UTF-8 BOM 및 계약 열 | 구현. 인용·개행·수식 방어, UI 연결은 대기 |
+| 개발팀 CSV | GET /api/manage/projects/{projectId}/rewards.csv | 같은 권한/대상, 상태 ALL, UTF-8 BOM 및 계약 열 | 구현. 인용·개행·수식 방어, UI 다운로드 연결(계약 응답 검증) |
 | 후원자 지급 상태·코드 | B의 GET /api/me/pledges | 본인 pledge/pledge_benefit ↔ delivery | 실제 B API로 FAILED 코드·수정·SENT·DIRECT_DONE 및 소유권 검증. 브라우저 시연은 대기, 별도 D 후원자 API 추가 안 함 |
 
 목표 미달 환불 집계는 pledge.status를 PAID로 제한하지 않는다. 완료된 REFUNDED 후원이 집계에서 사라지면 완료율이 틀리기 때문이다. 취소/등록비 환불은 FUNDING_FAILED 집계에서 제외한다. 출시 정보는 정산 PAID와 독립적으로 표시하며 A의 공개 컴포넌트·등록 API 연결은 남아 있다.
@@ -2205,6 +2215,8 @@ SELECT pb.pledge_id, b.min_amount, b.name, pb.status AS grant_status, d.method, 
 [선택 외부 지급 후 B 조회 검증](d-bulk-direct-rewards.md)은 기존 B 컨트롤러를 MockMvc로 호출했다. 실제 A 로그인·권한과 브라우저 화면 전체 시연을 대체하지 않는다.
 
 후속 [그룹·목록·CSV 구현 검증](d-reward-queries-csv.md)은 승인된 Q1 정책을 적용한 실제 JDBC/API 테스트다. 위의 설계 SELECT 측정은 과거 기록이며 새 SQL의 성능 검증을 뜻하지 않는다. Q2 집계 정책은 확정했고 Q3 공통 확장은 A/C 협의 대기다.
+
+[UI-08 구현·검증](d-reward-ui.md): 그룹/상태별 조회·개별 입력/수정·재발송·선택 외부 지급·CSV 화면을 기존 API에 연결했다. Chromium 계약 응답 6개와 실제 API A 부재 503 차단 1개가 통과했다. 실제 A 정상 권한과 전체 지급 E2E, Q3 코드 자동 일괄 배정은 미완료다.
 
 
 
@@ -2456,11 +2468,33 @@ Q1·Q2를 사용자 승인 정책으로 문서화하고 Q3를 A/C 협의안으�
 
 [검증 근거](d-reward-queries-csv.md). 정상 권한은 테스트 전용 A 포트이며 실제 A·UI/브라우저·Q3/전체 TS-10·공간/운영 취합은 남아 있다. 기존 리워드 설계 SELECT 실측을 신규 API 성능으로 재사용하지 않는다.
 
+## 8.11 A 연동 복구 정산 재개 (2026-12-08)
+
+main `a693c12`의 실제 A 구현으로 `ops/tests/backup-restore-rehearsal.py`를 갱신했다. 과거 리허설의 A 부재 503 기대를 실제 지급 성공 검사로 교체했다. [원시 결과](evidence/a-restored-settlement-verification.json)와 [실행 절차](../../ops/restore.md)를 함께 제공한다. 기존 D 측정 및 PDF 출력본은 당시 스냅샷으로 유지한다.
+
+새 PostgreSQL 16 컨테이너에서 실제 A 가입·팀 생성·팀원 추가 후 백업한다. 새 DB로 복구하고 A 대표 위임 API를 호출한 뒤 D 관리자 정산 재시행을 실행한다. 총액 1,000원에서 수수료 60원, 순액 940원을 새 대표에게 지급하고 이전 대표의 잔액은 늘지 않음을 확인한다. FEE/PAYOUT 원장은 각 1건이며 이미 PAID인 정산의 재시행은 409로 거부된다. 프로젝트 보관 잔액은 0원이다.
+
+최종 실행은 13개 검사 모두 통과하고 종료 코드 0, 임시 컨테이너·볼륨 잔여 0건이었다. 아카이브 68,292B, 백업 0.510초, 복원+IC 검사 0.965초, 환불 재개 0.530초다. 앱 기동 시간과 정산 재개 시간은 이 수치에 포함하지 않는다. 초기 실행의 DB 준비 경합과 첫 통과 실행의 볼륨 정리 누락을 수정한 뒤 전체 리허설을 다시 실행한 결과다.
+
+기존 환불 재개 검사도 유지한다. DONE 1건은 재지급하지 않고 FAILED/PENDING 2건만 처리하며, 재시행은 완료 0건이다. 원본 DB의 환불 상태·대기 정산·회원 잔액·대표는 변경되지 않는다. 복구 전/직후/환불·정산 재개 후 IC-1~4 모두 0행이며 별도 손상 복제 DB는 IC 검사 실패 종료를 확인한다. 새 결제의 identity 증가, 원장 UPDATE 거부, 원본/기존 DB 덮어쓰기 거부, 실패 백업 보존과 14일 보관도 검증한다.
+
+Docker Desktop의 Windows 호스트 권한 대신 전용 Linux 볼륨에서 아카이브 0600과 하드 링크를 검사한다. PostgreSQL 초기화 임시 서버가 아닌 TCP 서버 준비를 기다리고, 자동 삭제 컨테이너가 볼륨 참조를 해제할 때까지 정리를 재시도한다. 아카이브 복사·정리 실패는 성공으로 숨기지 않는다.
+
+검증 한계: 프로젝트/프로젝트 지갑과 판정·중단 상태는 테스트 SQL로 준비한다. 실제 A 심사·자동 시작·마감 전체 흐름, 운영 역할 권한 전환, 운영 장애 복구 시간 보장, Q3와 전체 시연을 검증한 결과는 아니다. `public_table_counts=20`에는 Flyway 이력 테이블 1개가 포함되며 업무 테이블은 기존 19개다. 작은 fixture의 측정값을 운영 성능으로 해석하지 않는다.
+
+## 8.12 리워드 UI 연결 (2026-12-05)
+
+#38 → #39를 CI 통과 후 순차 머지했고 #39는 #38 통합 후 main에 재배치하여 새 CI를 확인했다. main `6a53075`에서 UI-08 조회·필터·개별 지급·수정·재발송·선택 외부 지급·CSV를 연결했다. 공통 계약 변경은 없다.
+
+전체 백엔드 125개·프론트 build/lint, Chromium 계약 응답 6개, 실제 로그인/API의 A 부재 503 차단 1개 통과. 실패한 초기 테스트와 수정한 테스트 대기 조건은 [실행 기록](evidence/d-reward-ui-verification.txt)에 구분했다. 정상 지급 UI는 계약 응답 검증이며 실제 A 통합이 아니다. A 정상 권한/공개 헤더, B 내 후원 브라우저, Q3 코드 자동 일괄 배정, 전체 TS-10·demo·보고서 취합은 남아 있다. #16/#20은 OPEN을 유지한다. [구현 근거와 화면](d-reward-ui.md).
+
 
 
 <a id="09-editors-notes"></a>
 
 # 9. 최종 편집·용어·검증 인계
+
+> Q3 갱신: 업무 테이블 20개, PR #40 main 병합. 일괄 코드 구현·검증과 신규 스키마는 10장을 참조한다. 아래 과거 검증/용량은 해당 시점 기록이며 전체 17단계 완료를 의미하지 않는다.
 
 편집일 2026-12-08. 개별 A/B/C/D 원고를 1~8장 체계로 취합했고 역할별 세부 절은 통합본에서 3.1.A, 3.1.B처럼 표기한다. 각 절의 원고 파일명을 남기고 목차·북마크·페이지 번호를 생성한다. 원시 수치의 단위는 B이며 KiB=1,024B, MiB=1,048,576B다. 일부 초기 원고의 KB는 해당 원고의 페이지 계산상 KiB이며 통합 합계는 B로 변환했다.
 
@@ -2493,3 +2527,45 @@ D PR #40은 별도 checkout의 실제 UI 지급·수정 후 재발송·CSV를 �
 ## 9.3 재생성
 
 `python ops/documents/build-design.py --font <한글 TrueType 폰트 경로>`로 원고 통합 Markdown과 PDF를 생성한다. ReportLab과 pypdf가 필요하다. `--application-source <원본 응용설계서 PDF>` 옵션은 원본 19쪽 중 1.1절을 포함하는 3번째 페이지만 다시 조판하며 나머지 페이지를 보존한다. 원본은 수정하지 않는다. 상세 갱신 텍스트는 `../application-design-1.1.md`다.
+
+
+
+<a id="10-q3-bulk"></a>
+
+# 10. Q3 코드 일괄 배정 확장
+
+2026-12-08 사용자 지시에 따른 구현. 기존 역할별 원고의 당시 측정·미구현 상태와 구분한다. C/D 팀원의 별도 승인 기록은 아니다. 계약과 장애 복구 설명은 `../development/q3-implementation.md`를 참조한다.
+
+## 10.1 C request_key 확장 (V301)
+
+| 변경 | 물리 의미 |
+|---|---|
+| action CHECK | 기존 CHARGE/PLEDGE/CANCEL에 REWARD_BULK 추가 |
+| input_hash VARCHAR(64) | Q3에 필수인 소문자 SHA-256 hex. 그 외 action은 NULL 허용 |
+| failure_json JSONB | 확정 업무 실패의 코드·상태·메시지·details. 코드 원문 목록은 저장하지 않음 |
+
+기존 요청 키 PK와 회원 FK, result_type/result_id를 재사용한다. 성공 result_type은 REWARD_BATCH다. Q3에만 별도 BoundRequestService 포트를 사용하며 기존 금융 멱등 포트 계약은 바꾸지 않는다.
+
+## 10.2 D reward_batch (V401)
+
+| 컬럼 | 타입·제약 |
+|---|---|
+| reward_batch_id | BIGINT BY DEFAULT IDENTITY, PK |
+| request_key | VARCHAR(64) NOT NULL UNIQUE, request_key FK ON DELETE RESTRICT |
+| member_id | BIGINT NOT NULL, member FK |
+| project_id / min_amount | BIGINT NOT NULL, benefit 복합 FK |
+| input_count | INTEGER NOT NULL, 1~1000 |
+| assigned / skipped / leftover_codes | INTEGER NOT NULL, 각각 0 이상 |
+| completed_at | TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp() |
+
+CHECK assigned+leftover_codes=input_count. PK와 request_key UNIQUE의 B-tree 인덱스가 생성된다. 결과는 ID로 조회하므로 별도 조회 인덱스를 추가하지 않는다. FK NO ACTION(요청 키는 RESTRICT)은 참조 대상 삭제로 결과 연결이 사라지는 것을 막는다. DB 기본 힙/tablespace와 fillfactor를 사용한다. 파티셔닝·정리 TTL은 없다. 코드 원문은 기존 delivery/email_log에, 입력 fingerprint는 C request_key에만 저장한다.
+
+## 10.3 접근·동시성·공간
+
+현재 ACTIVE 팀원만 신규 배정과 결과 replay가 가능하다. request_key → team → project → pledge ID순 → pledge_benefit ID순으로 잠근다. 팀과 프로젝트는 FOR SHARE이며 다른 지급 경로와의 배정 충돌은 후원 행 FOR UPDATE로 직렬화한다. 한 업무 TX에 배정·로그·결과·키 성공을 묶고 업무 실패는 잠금이 유지되는 savepoint로 되돌린다.
+
+업무 테이블 합계는 A 6 + B 3 + C 4 + D 7 = 20이다. 기존 4.4장의 19개 테이블 초기 합계는 과거 자료다. 새 reward_batch와 늘어난 request_key 공간은 해당 실측에 포함되지 않았으며, 20개 전체 용량·성능 수치는 아직 산출하지 않았다.
+
+## 10.4 실행 근거
+
+실제 PostgreSQL 통합 테스트에서 동시 동일 키/다른 입력, 내구 바인딩 복구, 확정 실패 재현, 중간 INSERT 장애 전체 롤백, 권한 회수, 외부 지급 경합, 이메일 실패·재발송 및 IC-1~IC-4를 검증했다. 브라우저에서는 실제 서버 커밋 뒤 응답을 유실시키고 새로고침·동일 키 재시도로 최초 결과 유지와 추가 발송 없음, 새 키의 기존 지급 제외를 확인했다. 전체 17단계 시연 완료와는 구분한다.

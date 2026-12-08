@@ -1,0 +1,18 @@
+2026-12-08 / feat/A-q3-reward-bulk / base main 5d27359
+
+backend gradlew test: 168 tests, failures 0, errors 0, skipped 0.
+Includes 10 RewardBulkIntegrationTest scenarios on actual PostgreSQL Testcontainers.
+Frontend build/lint/unit: passed, 9 unit tests.
+Playwright project-lifecycle.spec.ts: 1 passed (1.4m), actual A/B/C/D and dedicated E2E database.
+Real server commit -> response abort -> page reload -> same key/body replay.
+First result 3/0/0, replay 3/0/0; new key 0/3/3. Attempts remain 1 before explicit resend.
+Mock email failure retained allocation; resend reached SENT, attempts 2.
+Existing individual send/edit/resend, CSV, former member 403, supporter view and IC-1..4 also passed.
+Playwright rewards.contract.e2e.ts: 6 passed (25.3s), API contract fixtures (not live backend proof).
+Physical PDF 101 pages; application PDF 19 pages. No blank pages/out-of-page characters.
+Application pages other than replacement page 3 retain original extracted text.
+Q3 pages and replacement application page visually rendered and checked.
+
+Limits: process-crash recovery simulated as durable reservation without business execution;
+no OS kill test, external SMTP, 20-table size benchmark or full 17-step demo claimed.
+CI and merge status are recorded on the PR, not inferred from these local results.
