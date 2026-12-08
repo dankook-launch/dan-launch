@@ -22,6 +22,8 @@
 
 ## 실행 방법 (개발)
 
+17단계 실제 연속 시연의 전용 DB·계정·실행 방법은 [시연 실행서](docs/development/demo-runbook.md)를 참고하세요. `demo` 프로필은 기존 데이터가 있는 DB를 초기화하지 않습니다.
+
 필수: **JDK 21**, **Node.js 22.12 이상(22 LTS 권장) + npm**, **Docker Desktop/Linux Docker**.
 명령은 저장소 루트에서 시작합니다. Windows에서는 `./gradlew` 대신 `./gradlew.bat`를 사용할 수 있습니다.
 

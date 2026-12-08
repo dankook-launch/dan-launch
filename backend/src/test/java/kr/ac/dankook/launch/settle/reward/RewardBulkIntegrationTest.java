@@ -98,6 +98,18 @@ class RewardBulkIntegrationTest extends IntegrationTestSupport {
   }
 
   @Test
+  void TS10FiveCodesNewOperationSkipsAllAndSameKeyReplaysFirstResult() {
+    var s = fixture(5, true);
+    var firstKey = key();
+    var codes = input("TS10-1", "TS10-2", "TS10-3", "TS10-4", "TS10-5");
+    assertThat(run(s, firstKey, codes)).isEqualTo(new RewardBulkService.Result(5, 0, 0));
+    assertThat(run(s, key(), codes)).isEqualTo(new RewardBulkService.Result(0, 5, 5));
+    assertThat(run(s, firstKey, codes)).isEqualTo(new RewardBulkService.Result(5, 0, 0));
+    assertThat(deliveries(s)).isEqualTo(5);
+    assertThat(logs(s)).isEqualTo(5);
+  }
+
+  @Test
   void firstResultReplayNewWorkAndFailedMailDoNotConsumeCodesAgain() {
     var s = fixture(3, true);
     var key = key();

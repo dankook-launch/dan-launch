@@ -1,5 +1,23 @@
 # 8. 운영·모니터링 — D 구현 및 검증 근거
 
+## 2026-12-08 통합 검증 보완
+
+실제 단일 서버에서 demo 기반 1~17단계 연속 Playwright 1건이 242.3초에 통과했다(실패·스킵 0). 환불 실패 주입→관리자 재실행→잔액 회복·중복 거부와 IC-1~4 정상 0건을 포함한다. 로컬 실행 결과와 해당 변경의 main 병합 여부는 구분한다.
+
+이 절이 최신 상태이며 뒤의 미구현·A 부재 표시는 당시 실행 기록이다. PR #40·#49 병합으로 실제 A 권한, 정산/리워드 UI, Q3 일괄 입력이 main에 포함됐다. PR #47의 복구 DB 검증은 A 가입·팀·대표 위임 후 940원 지급·60원 수수료 각 1회, 재시도 409, 환불 재개와 IC-1~4 0행을 확인했다. 원시 근거는 `evidence/a-restored-settlement-verification.json`이다.
+
+| TS | 실행 가능한 실제 검증 근거 |
+|---|---|
+| 01·01b·02 | PledgeIntegrationTest: 누적/택1 혜택 및 잔액 부족 롤백 |
+| 03 | PledgeIntegrationTest: 마지막 한 자리 2건 경쟁 및 정원 10/동시 50건 |
+| 04 | PledgeIntegrationTest 및 FinancialIntegrationTest: 종료/마감 거부, 진행 중 실제 후원 커밋 후 마감 |
+| 05·06 | PledgeIntegrationTest: 같은 키 동시/순차 재전송, 진행 중 취소와 반환 |
+| 07 | SettlementIntegrationTest 및 A 통합: 수수료 10,800/지급 169,200, 현재 대표·중복·롤백 |
+| 08·09 | RefundBatchIntegrationTest: 3건 중 1건 실패와 재실행, 동시 환불 1회 |
+| 10 | RewardBulkIntegrationTest: 5명/코드 5개 최초 결과·새 키 건너뛰기·같은 키 replay, 장애 롤백·권한 회수 |
+
+통합 테스트의 초기 상태 일부는 테스트 SQL로 준비한다. 브라우저 전체 흐름은 별도 `demo-full.spec.ts`와 서비스 기반 DemoDataLoader로 검증하며, 실행 환경·결과는 [시연 실행서](../development/demo-runbook.md)와 `evidence/demo-verification.json`에 남긴다. 금융 검증과 별도로 Q3 공간 측정은 10.5절의 합성 가정을 따른다.
+
 기준: 2026-12-04, 백업·복구는 PR #34로 main `531f9a8`에 반영. 이후 D 물리 측정 원고 추가. 이 문서는 현재 확인한 D 범위의 원고이며 A/B/C 전체 시연·측정 결과 취합은 미완료다.
 
 ## 8.1 백업 정책과 구현
