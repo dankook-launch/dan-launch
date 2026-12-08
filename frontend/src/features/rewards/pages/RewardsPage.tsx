@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { BulkCodeForm } from '../BulkCodeForm';
 import { Link, useParams } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -126,6 +127,12 @@ function RewardGroupPanel(props: {
   const [filter, setFilter] = useState<RewardFilter>('ALL');
   return (
     <div className="space-y-4">
+      {props.rewardEnabled && (
+        <BulkCodeForm
+          projectId={props.projectId}
+          minAmount={props.group.minAmount}
+        />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2>{props.group.name}</h2>

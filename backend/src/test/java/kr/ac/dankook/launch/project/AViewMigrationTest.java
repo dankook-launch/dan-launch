@@ -37,7 +37,8 @@ class AViewMigrationTest {
             .locations("classpath:db/migration")
             .outOfOrder(true)
             .load();
-    assertThat(upgraded.migrate().migrationsExecuted).isEqualTo(1);
+    // A's lower-number view plus Q3's new C/D migrations all upgrade an existing B database.
+    assertThat(upgraded.migrate().migrationsExecuted).isEqualTo(3);
     assertThat(upgraded.migrate().migrationsExecuted).isZero();
     try (var connection =
             DriverManager.getConnection(

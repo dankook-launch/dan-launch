@@ -42,9 +42,9 @@ test('실제 A/B/C/D: 대표 변경 후 정산·출시·리워드 표시·권한
     expect(response.ok(), await response.text()).toBeTruthy();
     return response;
   }
-  async function member(name: string, amount: number) {
+  async function member(name: string, amount: number, failMail = false) {
     const c = await context(),
-      email = `lifecycle-${randomUUID()}@test.local`;
+      email = `lifecycle-${randomUUID()}${failMail ? '+fail' : ''}@test.local`;
     const { memberId } = await (
       await post(c, '/api/auth/signup', {
         email,
@@ -76,7 +76,8 @@ test('실제 A/B/C/D: 대표 변경 후 정산·출시·리워드 표시·권한
   try {
     const owner = await member('원대표', 30000),
       next = await member('현재대표', 0),
-      supporter = await member('후원자', 180000);
+      supporter = await member('후원자', 180000),
+      failedMailSupporter = await member('모의 발송 실패 후원자', 60000, true);
     const admin = await context();
     await post(admin, '/api/auth/login', {
       email: process.env.E2E_ADMIN_EMAIL ?? 'admin@dankook.ac.kr',
@@ -155,7 +156,7 @@ test('실제 A/B/C/D: 대표 변경 후 정산·출시·리워드 표시·권한
         (
           await (
             await post(
-              supporter.c,
+              i === 2 ? failedMailSupporter.c : supporter.c,
               `/api/projects/${projectId}/pledges`,
               { amount: 60000, expectedMinAmounts: [3000, 10000, 20000] },
               randomUUID(),
@@ -196,13 +197,95 @@ test('실제 A/B/C/D: 대표 변경 후 정산·출시·리워드 표시·권한
       path: 'test-results/project-release.png',
       fullPage: true,
     });
-    // Run this additional path only in the isolated checkout containing D PR #40.
-    // Main's D rewards UI remains a separately owned, unmerged dependency.
-    if (process.env.A_VALIDATE_D_PR40 === '1') {
+    // D UI is merged. Exercise Q3 and the individual delivery paths on every run.
+    {
       await page.goto(`/manage/projects/${projectId}/rewards`);
       await expect(
         page.getByRole('heading', { name: '실제 정산·출시 검증', exact: true }),
       ).toBeVisible();
+      await page.getByTestId('reward-tab-3000').click();
+      const bulkPath = `/api/manage/projects/${projectId}/rewards/bulk`;
+      const requests: { key: string | undefined; body: string | null }[] = [];
+      page.on('request', (request) => {
+        if (
+          new URL(request.url()).pathname === bulkPath &&
+          request.method() === 'POST'
+        )
+          requests.push({
+            key: request.headers()['idempotency-key'],
+            body: request.postData(),
+          });
+      });
+      // Server commits, response is lost. Do not mock the business response or DB.
+      await page.route(
+        `**${bulkPath}`,
+        async (route) => {
+          const response = await route.fetch();
+          expect(response.ok()).toBeTruthy();
+          await route.abort('failed');
+        },
+        { times: 1 },
+      );
+      await page
+        .getByLabel('배정할 코드 (한 줄에 하나)')
+        .fill('Q3-FIRST\nQ3-SECOND\nQ3-FAIL');
+      await page.getByTestId('reward-bulk-submit').click();
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: '확인', exact: true })
+        .click();
+      await expect(page.getByTestId('reward-bulk-retry')).toBeEnabled();
+      await page.reload();
+      await page.getByTestId('reward-tab-3000').click();
+      await page.getByTestId('reward-bulk-retry').click();
+      await expect(page.getByTestId('reward-bulk-result')).toContainText(
+        '배정 3건 · 기존 지급 0건 · 남은 코드 0개',
+      );
+      expect(requests).toHaveLength(2);
+      expect(requests[0].key).toBeTruthy();
+      expect(requests[1]).toEqual(requests[0]);
+      await page.getByTestId('reward-bulk-new').click();
+      await page
+        .getByLabel('배정할 코드 (한 줄에 하나)')
+        .fill('Q3-FIRST\nQ3-SECOND\nQ3-FAIL');
+      await page.getByTestId('reward-bulk-submit').click();
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: '확인', exact: true })
+        .click();
+      await expect(page.getByTestId('reward-bulk-result')).toContainText(
+        '배정 0건 · 기존 지급 3건 · 남은 코드 3개',
+      );
+      expect(requests[2].key).not.toBe(requests[0].key);
+      const bulkRows = await (
+        await next.c.get(
+          `/api/manage/projects/${projectId}/rewards?minAmount=3000`,
+        )
+      ).json();
+      expect(bulkRows).toHaveLength(3);
+      for (const entry of bulkRows) expect(entry.attempts).toBe(1);
+      const failed = bulkRows.find(
+        (entry: { pledgeId: number }) => entry.pledgeId === ids[2],
+      );
+      expect(failed.deliveryStatus).toBe('FAILED');
+      await page.getByTestId(`reward-resend-${failed.deliveryId}`).click();
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: '확인', exact: true })
+        .click();
+      await expect(page.getByTestId(`reward-row-${ids[2]}`)).toContainText(
+        '2회',
+      );
+      const afterRetry = await (
+        await next.c.get(
+          `/api/manage/projects/${projectId}/rewards?minAmount=3000`,
+        )
+      ).json();
+      expect(
+        afterRetry.find(
+          (entry: { pledgeId: number }) => entry.pledgeId === ids[2],
+        ).deliveryStatus,
+      ).toBe('SENT');
       await page.getByTestId('reward-tab-20000').click();
       const row = page.getByTestId(`reward-row-${ids[1]}`);
       await row.getByRole('button', { name: '코드 입력·발송' }).click();

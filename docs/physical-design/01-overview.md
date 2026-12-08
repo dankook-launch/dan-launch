@@ -1,15 +1,15 @@
 # 1. 개요
 
-단국 Launch는 교내 팀의 디지털 제품·공연·출판·행사 제작비를 가상 지갑으로 모으는 목표 달성형 펀딩 서비스다. 이 문서는 스키마 설계서 v2.0의 19개 업무 릴레이션을 PostgreSQL 16에 구현한 물리 구조, 제약, 인덱스, 트랜잭션, 권한, 공간 및 운영 근거를 정리한다. 실측과 계획 가정, 병합 구현과 미병합 의존성을 구분한다. 편집 기준일은 2026-12-08이다.
+단국 Launch는 교내 팀의 디지털 제품·공연·출판·행사 제작비를 가상 지갑으로 모으는 목표 달성형 펀딩 서비스다. 이 문서는 스키마 설계서 v2.0의 19개에 Q3 결과 테이블을 추가한 20개 업무 릴레이션을 PostgreSQL 16에 구현한 물리 구조, 제약, 인덱스, 트랜잭션, 권한, 공간 및 운영 근거를 정리한다. 실측과 계획 가정, 병합 구현과 미병합 의존성을 구분한다. 편집 기준일은 2026-12-08이다.
 
 | 담당 | 업무 테이블 | 개수 |
 |---|---|---|
 | A | member, team, team_member, project, review, notice | 6 |
 | B | benefit, pledge, pledge_benefit | 3 |
 | C | wallet, payment, transfer, request_key | 4 |
-| D | job, refund, settlement, settlement_item, delivery, email_log | 6 |
+| D | job, refund, settlement, settlement_item, delivery, email_log, reward_batch | 7 |
 
-Flyway 이력과 IDENTITY 시퀀스는 19개 업무 테이블에 포함하지 않는다. V1은 공통 기준으로 보존하며 V101(A 심사 대기 뷰), V201(B 뷰), V202(B 진행률 인덱스 보강)을 추가 적용한다. 인덱스·CHECK/FK·append-only 트리거는 V1과 후속 마이그레이션을 근거로 한다.
+Flyway 이력과 IDENTITY 시퀀스는 20개 업무 테이블에 포함하지 않는다. V1은 공통 기준으로 보존하며 V101(A 심사 대기 뷰), V201(B 뷰), V202(B 진행률 인덱스 보강), V301(C Q3 입력 바인딩), V401(D 일괄 결과)을 추가 적용한다. 인덱스·CHECK/FK·append-only 트리거는 V1과 후속 마이그레이션을 근거로 한다.
 
 ## 1.1 구현 환경
 
@@ -41,7 +41,7 @@ Spring Security 세션 + CSRF → REST Controller → 업무 Service
                                  D 마감·환불·정산·리워드
         | Spring JDBC / HikariCP 10 / 업무 트랜잭션
         v
-PostgreSQL 16: 19 업무 테이블 + 인덱스 + 뷰 + 제약·트리거
+PostgreSQL 16: 20 업무 테이블 + 인덱스 + 뷰 + 제약·트리거
         ^
 60초 스케줄러: A 모집 시작 / D 마감·환불·정산
 ```
@@ -50,4 +50,4 @@ PostgreSQL 16: 19 업무 테이블 + 인덱스 + 뷰 + 제약·트리거
 
 ## 1.3 편집 기준과 검증 범위
 
-A #1·5·9·13은 병합되었다. 실제 A/B/C/D 통합 테스트 157개 및 브라우저 A 담당 흐름을 통과했다. D PR #40 UI는 격리 checkout에서 검증했으며 main의 미병합 의존성이다. Q3 코드 자동 일괄 배정·C 전체 17단계 자동화는 완료로 표시하지 않는다. 역할별 과거 원고의 당시 미구현 표시는 측정 시점 기록으로 보존하고 현재 상태는 이 절과 `../development/a-integration-verification.md`를 우선한다.
+A #1·5·9·13·17 및 D PR #40은 main에 병합되었다. Q3 API/UI는 사용자 지시로 구현해 로컬 회귀와 실제 브라우저 재시도를 검증했다. 현재 변경은 PR 검토 대상이며 C 전체 17단계 자동화는 후속 작업이다. 역할별 과거 원고는 측정 시점 기록으로 보존한다. 현재 Q3 스키마·트랜잭션은 10장, 계약은 `../development/q3-implementation.md`를 우선한다.
