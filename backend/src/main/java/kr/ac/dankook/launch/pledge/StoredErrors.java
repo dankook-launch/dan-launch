@@ -24,6 +24,9 @@ final class StoredErrors {
 
   static ErrorCode resolve(String code) {
     if (code == null) return CommonErrorCode.INVALID_STATE;
+    // C persists failures in VARCHAR(20). Restore this existing 21-character API code
+    // without changing the shared schema or the public first/replayed response contract.
+    if ("PLEDGE_NOT_CANCELABL".equals(code)) return PledgeErrorCode.PLEDGE_NOT_CANCELABLE;
     for (PledgeErrorCode c : PledgeErrorCode.values()) if (c.name().equals(code)) return c;
     for (CommonErrorCode c : CommonErrorCode.values()) if (c.name().equals(code)) return c;
     // 다른 역할 enum 의 코드는 공통 6.2 표의 문구로 복원한다.
