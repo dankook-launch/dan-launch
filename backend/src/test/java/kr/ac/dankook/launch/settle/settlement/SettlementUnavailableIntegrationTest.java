@@ -13,6 +13,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /** A 포트를 추가하지 않은 운영 구성에서 임의 수령인 지급이 없는지 확인한다. */
+@org.springframework.context.annotation.Import(kr.ac.dankook.launch.support.WithoutTeamAuthorization.class)
 class SettlementUnavailableIntegrationTest extends FinancialIntegrationSupport {
     @Autowired ClosingService closing;
     @Autowired SettlementService settlements;

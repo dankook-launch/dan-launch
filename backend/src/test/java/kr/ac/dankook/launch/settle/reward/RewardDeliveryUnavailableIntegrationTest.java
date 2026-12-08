@@ -11,6 +11,7 @@ import kr.ac.dankook.launch.support.IntegrationTestSupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
+@org.springframework.context.annotation.Import(kr.ac.dankook.launch.support.WithoutTeamAuthorization.class)
 class RewardDeliveryUnavailableIntegrationTest extends IntegrationTestSupport {
     @Test void missingAImplementationRejectsRewardReadsIncludingCsv() throws Exception {
         var principal=new LoginMember(1,"test@test.local","test","USER","x");
