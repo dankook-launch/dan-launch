@@ -13,6 +13,11 @@ public class WithoutTeamAuthorization {
   static BeanDefinitionRegistryPostProcessor removeAForOutageScenario() {
     return new BeanDefinitionRegistryPostProcessor() {
       public void postProcessBeanDefinitionRegistry(BeanDefinitionRegistry registry) {
+        for (String name : registry.getBeanDefinitionNames()) {
+          String type = registry.getBeanDefinition(name).getBeanClassName();
+          if (type != null && type.startsWith("kr.ac.dankook.launch.project."))
+            registry.removeBeanDefinition(name);
+        }
         if (registry.containsBeanDefinition("teamAuthorizationService"))
           registry.removeBeanDefinition("teamAuthorizationService");
         if (registry.containsBeanDefinition("teamService"))
