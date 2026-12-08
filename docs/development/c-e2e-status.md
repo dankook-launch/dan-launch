@@ -1,6 +1,25 @@
 # C Phase 3 — 전체 시연 상태
 
-기준: 2026-12-04, #15. 전체 시연 성공을 선언하지 않는다.
+기준: 2026-12-08, #15 / PR #29. main b7aad37(Q3 PR #49 포함)을 실제 merge commit으로 통합했다. 개별 실제 브라우저 시나리오와 1~17단계 단일 연속 시연을 구분하며 전체 시연 성공을 선언하지 않는다.
+
+## 최신 확인 결과
+
+| 단계 | 구현 및 검증 근거 | 남은 범위 |
+|---|---|---|
+| 1·3 | auth-team.spec.ts 실제 가입·팀·위임·탈퇴 | 시연 표의 대표 되돌리기까지 한 연속 흐름으로 연결 |
+| 2 | wallet.spec.ts 충전 30,000원·동일 키 replay | 신규 시연 계정 흐름과 연결 |
+| 4~7 | project-review.spec.ts 실제 작성·혜택·등록비·보완·재심사·승인·자동 시작 | 같은 프로젝트의 이후 단계와 연결 |
+| 8~10 | pledge-integration.spec.ts 실제 A 등록/심사 프로젝트 탐색·25,000원 후원·취소·두 브라우저 마지막 자리 경쟁 통과 | 단일 시연과 연결 |
+| 11~14 | project-lifecycle.spec.ts 실제 대표 변경·180,000원 마감·169,200원 지급·출시·Q3 재시도·재발송·CSV·B 코드 표시 통과 | 단일 시연과 연결 |
+| 15 | 실제 D 환불/재실행 서비스 및 PostgreSQL 테스트 존재 | demo 전용 장애 주입·데이터 로더 및 관리자 실패 재실행 브라우저 시나리오 미완료 |
+| 16 | revenue.spec.ts 수입, lifecycle/pledge-integration의 IC-1~4 0행 | 전체 시연 최종 화면 연결 |
+| 17 | lifecycle의 일반 팀원 심사 요청 403 및 DRAFT/등록비/심사 이력 불변 | 시연 순서의 마지막 단계로 연결 |
+
+이번 추가 실행: 선행 계약 진단 + 후원/취소/경쟁 2개 통과(17.3초). 경쟁은 실제 POST를 두 브라우저가 제출할 때까지 barrier로 모은 뒤 서버로 보낸다. 응답·잔액을 위조하지 않는다. 결과는 201/409 하나씩, 패자는 BENEFIT_CHANGED와 차감 0원, 승자는 25,000원 차감이다. 데이터 준비도 A/B/C 실제 API를 사용하며 직접 DB INSERT/상태 변경이 없다.
+
+Q3는 PR #49로 main에 병합되었다. 아래 2026-12-04의 A/D 부재·Q3 미구현 표시는 역사 기록이며 현재 차단 사유가 아니다. #15/PR #29는 demo 로더·15단계·연속 17단계가 남아 OPEN/draft를 유지한다.
+
+개발 Vite에서 진단할 때 `E2E_BASE_URL=http://127.0.0.1:5175`, `E2E_API_BASE_URL=http://localhost:8080`을 지정한다. `/v3/api-docs`는 Vite의 `/api` 프록시 밖이므로 별도 API 주소가 필요하다. 단일 서버 배포는 두 값을 같은 주소로 설정한다. 실행: `npx playwright test demo.spec.ts pledge-integration.spec.ts`.
 
 ## 실행
 
@@ -14,7 +33,7 @@ E2E_BASE_URL=http://localhost:8080 npx playwright test demo.spec.ts
 
 PowerShell은 `$env:E2E_BASE_URL='http://localhost:8080'`처럼 환경변수를 설정한다. 관리자 계정도 `E2E_ADMIN_EMAIL`로 지정할 수 있다. 테스트는 충전을 실제로 수행하므로 검증 전용 DB에서 실행한다. 단위 테스트는 `npm test`, 브라우저 테스트는 `npx playwright test`로 분리한다.
 
-## 13장 단계별 상태
+## 2026-12-04 당시 13장 단계별 상태 (과거 기록)
 
 | 단계 | 확인 범위 | 현재 상태와 선행 담당 |
 |---|---|---|
@@ -36,7 +55,7 @@ PowerShell은 `$env:E2E_BASE_URL='http://localhost:8080'`처럼 환경변수를 
 | 16 | 플랫폼 수입·정합성 | C 수입 E2E 성공. D 정합성 화면 필요(#16); SQL IC-1~4는 C 테스트에서 0행 확인 |
 | 17 | 권한 없는 심사 API 요청 거부 | A 심사 요청 API 필요(#9) |
 
-## 처리 방침
+## 당시 처리 방침 (현재 결과는 위 최신 확인 우선)
 
 `demo.spec.ts`는 실제 서버의 OpenAPI와 가입 화면을 검사하는 선행 게이트다. 17단계 자동화가 완성되었다는 뜻이 아니다. A/D의 API·화면·testid 및 demo 데이터가 들어온 뒤 순서대로 동작을 추가하고, 마지막 자리 경쟁은 독립 세션 두 개로 실행한다. 마감 대기는 임의 고정 sleep 대신 expect.poll로 상태를 확인한다.
 
