@@ -357,6 +357,9 @@ class ProjectReviewIntegrationTest extends IntegrationTestSupport {
                     reviews.decide(
                         f.login(admin), s.project(), i == 0 ? "APPROVED" : "REJECTED", "결정"));
     assertThat(result.stream().filter(Concurrency.Result::ok).count()).isOne();
+    assertThat(reviews.pending(f.login(admin)))
+        .extracting(ReviewService.Pending::projectId)
+        .doesNotContain(s.project());
   }
 
   @Test
