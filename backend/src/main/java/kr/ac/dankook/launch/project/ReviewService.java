@@ -127,7 +127,8 @@ public class ReviewService {
     admin(me);
     return jdbc.query(
         """
-        SELECT r.project_id,r.review_round,p.name,t.name,m.name,r.requested_at FROM review r JOIN project p USING(project_id) JOIN team t USING(team_id) JOIN member m ON m.member_id=r.requested_by WHERE r.decision IS NULL ORDER BY r.requested_at,r.project_id
+        SELECT project_id,review_round,project_name,team_name,requester_name,requested_at
+        FROM v_review_pending ORDER BY requested_at,project_id
         """,
         Map.of(),
         (rs, n) ->
