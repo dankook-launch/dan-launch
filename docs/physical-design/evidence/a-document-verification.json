@@ -1,0 +1,14 @@
+{
+  "dan-launch-physical-design.pdf": {
+    "pages": 96,
+    "empty_pages": [],
+    "outside_page": []
+  },
+  "dan-launch-application-design-updated.pdf": {
+    "pages": 19,
+    "empty_pages": [],
+    "outside_page": [],
+    "unchanged_other_page_text": true,
+    "new_environment_present": true
+  }
+}

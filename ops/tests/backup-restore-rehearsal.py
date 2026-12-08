@@ -2,7 +2,8 @@
 """Disposable PostgreSQL16 + real app rehearsal. No production database is touched.
 
 Build backend/bootJar first. Requires Docker, Python3 and JAVA_HOME (Java21).
-A's missing project workflow is represented by test-only metadata SQL. Money uses real APIs.
+Actual A membership/delegation is restored and used for settlement payout.
+Project closing metadata is test-only SQL; this is not the complete project workflow.
 """
 import http.cookiejar
 import json
@@ -23,10 +24,11 @@ if not JAR.is_file():
 JAVA = str(Path(os.environ["JAVA_HOME"]) / "bin/java") if "JAVA_HOME" in os.environ else "java"
 DIRECTORY = Path(tempfile.mkdtemp(prefix="dan-launch-backup-rehearsal-"))
 CONTAINER = "dan-launch-backup-rehearsal-" + uuid.uuid4().hex[:8]
+VOLUME = CONTAINER + "-archives"
 app = None
 started = False
 log_file = None
-results = {"fixture": "isolated SQL metadata + real B/C/D financial APIs", "checks": []}
+results = {"fixture": "real A teams/membership/delegation + SQL project/closing metadata + real B/C/D financial APIs", "checks": []}
 
 
 def command(args, expected=0, **kwargs):
@@ -124,7 +126,7 @@ class Api:
 
 
 def make_project(goal):
-    team = int(sql("INSERT INTO team(name) VALUES ('D restore fixture') RETURNING team_id;"))
+    team = api.request("/api/teams", {"name": "A restore integration"})["teamId"]
     project = int(sql(f"""
         INSERT INTO project(team_id,name,tagline,category,image_url,video_url,problem_description,
             progress_stage,goal_amount,start_at,end_at,release_due_date,status,benefit_policy)
@@ -139,12 +141,12 @@ def make_project(goal):
 try:
     command(["docker", "run", "--rm", "-d", "--name", CONTAINER,
              "-e", "POSTGRES_DB=launch", "-e", "POSTGRES_USER=launch", "-e", "POSTGRES_PASSWORD=launch",
-             "-v", f"{ROOT}:/workspace:ro", "-v", f"{DIRECTORY}:/backup",
+             "-v", f"{ROOT}:/workspace:ro", "-v", f"{VOLUME}:/backup",
              "-p", "127.0.0.1::5432", "postgres:16"])
     started = True
     db_port = int(command(["docker", "port", CONTAINER, "5432/tcp"]).stdout.strip().split(":")[-1])
     for _ in range(100):
-        ready = subprocess.run(["docker", "exec", CONTAINER, "pg_isready", "-U", "launch"], capture_output=True)
+        ready = subprocess.run(["docker", "exec", CONTAINER, "pg_isready", "-h", "127.0.0.1", "-U", "launch"], capture_output=True)
         if ready.returncode == 0:
             break
         time.sleep(0.1)
@@ -152,11 +154,19 @@ try:
         raise RuntimeError("Database readiness timeout")
     results["postgres"] = sql("SHOW server_version;")
     api = start_app("launch", db_port)
+    admin_id = api.request("/api/auth/me")["memberId"]
+    successor_email = "restore-" + uuid.uuid4().hex + "@test.local"
+    guest = Api(api.base)
+    guest.request("/api/auth/me", expected=401)
+    successor_id = guest.request("/api/auth/signup", {
+        "email": successor_email, "password": "password123!", "passwordConfirm": "password123!",
+        "name": "Restored successor", "agreePrivacy": True, "agreeThirdParty": True,
+    })["memberId"]
     api.request("/api/me/wallet/charges", {"amount": 20000})
     failed = make_project(100000)
     for _ in range(3):
         api.request(f"/api/projects/{failed}/pledges", {"amount": 5000, "expectedMinAmounts": []})
-    # Only missing A/project/closing metadata is prepared by SQL; no monetary ledger writes.
+    # Prepare exact interrupted-job states via fixture SQL; no monetary ledger writes.
     sql(f"""BEGIN;
         UPDATE project SET end_at=clock_timestamp()-interval '1 second',status='FAILED',confirmed_amount=15000,
             judged_at=clock_timestamp() WHERE project_id={failed};
@@ -167,6 +177,8 @@ try:
     api.request(f"/api/admin/refunds/{ids[0]}/retry", {})
     sql(f"UPDATE refund SET status='FAILED',attempt_count=1,last_error='rehearsal failure' WHERE refund_id={ids[1]};")
     succeeded = make_project(1000)
+    success_team = int(sql(f"SELECT team_id FROM project WHERE project_id={succeeded};"))
+    api.request(f"/api/teams/{success_team}/members", {"email": successor_email})
     api.request(f"/api/projects/{succeeded}/pledges", {"amount": 1000, "expectedMinAmounts": []})
     sql(f"""BEGIN;
         UPDATE project SET end_at=clock_timestamp()-interval '1 second',status='SUCCEEDED',confirmed_amount=1000,
@@ -184,31 +196,33 @@ try:
     max_payment = int(sql("SELECT MAX(payment_id) FROM payment;"))
     stop_app()
 
-    old = DIRECTORY / "launch_20000101T000000Z_ABCDEF.dump"
-    old.write_text("retention fixture")
-    unrelated = DIRECTORY / "keep-me.dump"
-    unrelated.write_text("unrelated retention fixture")
-    for path in (old, unrelated):
-        os.utime(path, (time.time() - 16 * 86400,) * 2)
+    # Linux volume preserves POSIX permissions even on Docker Desktop/Windows.
+    old = "/backup/launch_20000101T000000Z_ABCDEF.dump"
+    unrelated = "/backup/keep-me.dump"
+    command(["docker", "exec", CONTAINER, "touch", "-d", "16 days ago", old, unrelated])
     operation("backup.sh", expected=1, port=1)
-    assert old.exists() and unrelated.exists() and not list(DIRECTORY.glob(".launch_*"))
+    command(["docker", "exec", CONTAINER, "test", "-f", old])
+    command(["docker", "exec", CONTAINER, "test", "-f", unrelated])
+    assert not command(["docker", "exec", CONTAINER, "find", "/backup", "-name", ".launch_*"]).stdout.strip()
     check("backup connection failure preserves previous archives and removes unfinished file")
     start = time.perf_counter()
     archive = operation("backup.sh").stdout.strip()
     results["backup_seconds"] = round(time.perf_counter() - start, 3)
-    local_archive = DIRECTORY / Path(archive).name
-    results["archive_bytes"] = local_archive.stat().st_size
-    assert local_archive.stat().st_mode & 0o777 == 0o600
-    assert not old.exists() and unrelated.exists()
+    results["archive_bytes"] = int(command(["docker", "exec", CONTAINER, "stat", "-c", "%s", archive]).stdout)
+    assert command(["docker", "exec", CONTAINER, "stat", "-c", "%a", archive]).stdout.strip() == "600"
+    command(["docker", "exec", CONTAINER, "test", "!", "-e", old])
+    command(["docker", "exec", CONTAINER, "test", "-f", unrelated])
     check("custom archive published with 0600 permissions; 14-day cleanup excludes unrelated files")
     second = operation("backup.sh").stdout.strip()
-    assert second != archive and local_archive.exists()
+    assert second != archive
+    command(["docker", "exec", CONTAINER, "test", "-f", archive])
     check("same-day backups have distinct filenames")
     operation("restore.sh", archive, "launch", expected=1)
     assert sql("SELECT status,COUNT(*) FROM refund GROUP BY status ORDER BY status;") == source_state
     check("source database restore is refused without changes")
     bad = DIRECTORY / "bad.dump"
     bad.write_text("not a PostgreSQL archive")
+    command(["docker", "cp", str(bad), f"{CONTAINER}:/backup/bad.dump"])
     operation("restore.sh", "/backup/bad.dump", "launch_restore_invalid", expected=1)
     assert sql("SELECT COUNT(*) FROM pg_database WHERE datname='launch_restore_invalid';") == "0"
     check("invalid archive is rejected before creating a database")
@@ -233,20 +247,35 @@ try:
     results["resume_refunds_seconds"] = round(time.perf_counter() - start, 3)
     check("restored real app resumes only two open refunds; DONE stays single-payment and retry is idempotent")
     sid = int(sql("SELECT settlement_id FROM settlement;", "launch_restore"))
-    api.request(f"/api/admin/settlements/{sid}/retry", {}, expected=503)
     assert sql("SELECT status FROM settlement;", "launch_restore") == "PENDING"
-    check("pending settlement preserved; payout remains blocked without A authorization")
+    # Change the restored team's leader using A's actual session/CSRF-protected API.
+    api.request(f"/api/teams/{success_team}/leader", {"memberId": successor_id})
+    api.request(f"/api/admin/settlements/{sid}/retry", {})
+    assert sql("SELECT status,recipient_member_id FROM settlement;", "launch_restore") == f"PAID|{successor_id}"
+    assert sql(f"SELECT balance FROM wallet WHERE member_id={successor_id};", "launch_restore") == "940"
+    assert api.request("/api/me/wallet")["balance"] == 19000
+    assert sql(f"SELECT balance FROM wallet WHERE project_id={succeeded};", "launch_restore") == "0"
+    assert sql("SELECT balance FROM wallet WHERE owner_type='PLATFORM';", "launch_restore") == "60"
+    payout_state = sql("SELECT type,COUNT(*),SUM(amount) FROM transfer WHERE type IN ('FEE','PAYOUT') GROUP BY type ORDER BY type;", "launch_restore")
+    assert payout_state == "FEE|1|60\nPAYOUT|1|940", payout_state
+    api.request(f"/api/admin/settlements/{sid}/retry", {}, expected=409)
+    assert sql("SELECT type,COUNT(*),SUM(amount) FROM transfer WHERE type IN ('FEE','PAYOUT') GROUP BY type ORDER BY type;", "launch_restore") == payout_state
+    results["restored_settlement"] = {"status": "PAID", "fee": 60, "net": 940, "recipient": "current leader after restored A delegation", "repeat_status": 409}
+    check("restored A delegation selects current leader; payout/fee occur once and repeat is rejected")
     charged = api.request("/api/me/wallet/charges", {"amount": 1000})
     assert charged["paymentId"] > max_payment
     check("new payment after restore advances the restored identity sequence")
     results["restored_final_integrity"] = operation("check-integrity.sh", database="launch_restore").stdout.strip()
     assert results["restored_final_integrity"] == results["source_integrity"]
     assert sql("SELECT status,COUNT(*) FROM refund GROUP BY status ORDER BY status;") == source_state
-    assert sql("SELECT balance FROM wallet WHERE owner_type='MEMBER';") == "9000"
+    assert sql(f"SELECT balance FROM wallet WHERE member_id={admin_id};") == "9000"
+    assert sql(f"SELECT balance FROM wallet WHERE member_id={successor_id};") == "0"
+    assert sql("SELECT status FROM settlement;") == "PENDING"
+    assert sql(f"SELECT member_id FROM team_member WHERE team_id={success_team} AND role='LEADER' AND status='ACTIVE';") == str(admin_id)
     check("IC-1..4 remain zero after recovery; source database is unchanged")
     stop_app()
     operation("restore.sh", archive, "launch_restore_check")
-    sql("UPDATE wallet SET balance=balance+1 WHERE owner_type='MEMBER';", "launch_restore_check")
+    sql(f"UPDATE wallet SET balance=balance+1 WHERE member_id={admin_id};", "launch_restore_check")
     assert "IC-1|1" in operation("check-integrity.sh", database="launch_restore_check", expected=1).stdout
     check("integrity checker exits nonzero for deliberate corruption in a separate test clone")
     results["public_table_counts"] = sql("SELECT COUNT(*) FROM pg_tables WHERE schemaname='public';", "launch_restore")
@@ -256,4 +285,15 @@ try:
 finally:
     stop_app()
     if started:
-        subprocess.run(["docker", "stop", CONTAINER], capture_output=True)
+        try:
+            command(["docker", "cp", f"{CONTAINER}:/backup/.", str(DIRECTORY)])
+        finally:
+            command(["docker", "stop", CONTAINER])
+        # --rm removal can finish shortly after docker stop returns.
+        for _ in range(50):
+            removed = subprocess.run(["docker", "volume", "rm", VOLUME], capture_output=True, text=True)
+            if removed.returncode == 0:
+                break
+            time.sleep(0.2)
+        else:
+            raise RuntimeError(f"Archive volume cleanup failed: {removed.stderr}")

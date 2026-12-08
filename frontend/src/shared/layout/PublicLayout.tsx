@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMe, fetchMe } from '@/shared/auth/useMe';
 import { resetSession } from '@/shared/auth/resetSession';
@@ -9,6 +9,7 @@ import { errorMessage } from '@/shared/api/errors';
 import { WalletBalanceChip } from '@/features/wallet';
 export function PublicLayout({ children }: { children: ReactNode }) {
   const me = useMe();
+  const navigate = useNavigate();
   const client = useQueryClient();
   const toast = useToast();
   async function logout() {
@@ -16,6 +17,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       await api.post('/auth/logout');
       await resetSession(client, null);
       await fetchMe(); // Refresh the CSRF cookie cleared by logout.
+      navigate('/projects', { replace: true });
     } catch (error) {
       toast(errorMessage(error));
     }

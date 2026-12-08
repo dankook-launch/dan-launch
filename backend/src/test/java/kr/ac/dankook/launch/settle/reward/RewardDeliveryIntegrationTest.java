@@ -20,36 +20,10 @@ import org.springframework.context.annotation.*;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.http.MediaType;
 
-@Import(RewardDeliveryIntegrationTest.TeamConfig.class)
 class RewardDeliveryIntegrationTest extends FinancialIntegrationSupport {
     @Autowired RewardDeliveryService service;
     @Autowired ClosingService closing;
 
-    @TestConfiguration
-    static class TeamConfig {
-        /** A's contract only. Never registered outside this test context. */
-        @Bean TeamAuthorization rewardTestAuthorization(NamedParameterJdbcTemplate jdbc) {
-            return new TeamAuthorization() {
-                public long requireProjectMember(long member,long project) {
-                    var teams=jdbc.queryForList("SELECT team_id FROM project WHERE project_id=:id",Map.of("id",project),Long.class);
-                    if (teams.isEmpty()) throw new BusinessException(CommonErrorCode.NOT_FOUND);
-                    if (roleInProject(member,project).isEmpty()) throw new BusinessException(CommonErrorCode.FORBIDDEN);
-                    return teams.getFirst();
-                }
-                public Optional<String> roleInProject(long member,long project) {
-                    return jdbc.queryForList("""
-                            SELECT tm.role FROM team_member tm JOIN project p USING(team_id)
-                            WHERE p.project_id=:project AND tm.member_id=:member AND tm.status='ACTIVE'
-                            """,Map.of("project",project,"member",member),String.class).stream().findFirst();
-                }
-                public long currentLeaderOf(long team) { throw new UnsupportedOperationException(); }
-                public void requireActiveMember(long m,long t) { throw new UnsupportedOperationException(); }
-                public void requireLeader(long m,long t) { throw new UnsupportedOperationException(); }
-                public long requireProjectLeader(long m,long p) { throw new UnsupportedOperationException(); }
-                public boolean isActiveMember(long m,long t) { throw new UnsupportedOperationException(); }
-            };
-        }
-    }
     record Fixture(long actor,long supporter,long project,long pledge) {}
     Fixture fixture(boolean failMail,boolean close) {
         long actor=member(0),supporter=member(10000),project=project(1000,true);

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import type { SettlementView } from './api';
 
-// A UI/권한 미구현 단계의 화면 계약 테스트. 실제 A/B/C/D 브라우저 통합과 구분한다.
+// 화면 계약 테스트. 실제 A/B/C/D 연동은 e2e 프로젝트 시나리오에서 별도 검증한다.
 const now = '2026-12-04T10:00:00Z';
 function success(): SettlementView {
   return {
@@ -33,7 +33,7 @@ async function mockApi(
   read: () => { status: number; body: unknown },
   onSettlement = () => {},
 ) {
-  await page.route('**/api/**', async (route) => {
+  await page.route((url) => url.pathname.startsWith('/api/'), async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/api/auth/me')
       return route.fulfill({
@@ -47,6 +47,31 @@ async function mockApi(
       });
     if (path === '/api/me/wallet')
       return route.fulfill({ json: { walletId: 1, balance: 0 } });
+    if (path === '/api/manage/projects/12') {
+      const result = read();
+      if (result.status !== 200)
+        return route.fulfill({ status: result.status, json: result.body });
+      const d = result.body as SettlementView;
+      return route.fulfill({
+        json: {
+          projectId: 12,
+          teamId: 1,
+          teamName: '테스트 팀',
+          myRole: d.isLeader ? 'LEADER' : 'MEMBER',
+          status: d.status,
+          form: { name: '테스트 프로젝트' },
+          editableFields: [],
+          benefitCount: 1,
+          regFeePaid: true,
+          regFeeAmount: 10000,
+          canRequestReview: false,
+          confirmedAmount: d.confirmedAmount,
+          judgedAt: d.judgedAt,
+          releasedAt: d.releasedAt,
+          releaseUrl: d.releaseUrl,
+        },
+      });
+    }
     if (path === '/api/manage/projects/12/settlement') {
       onSettlement();
       const result = read();
@@ -65,10 +90,7 @@ test('계약 화면: 성공 정산 금액·지급일시·이력과 독립 출시
   await expect(page.getByText('수령인: 테스트 대표')).toBeVisible();
   await expect(page.getByText(/180,000원 × 6% = 10,800원/)).toBeVisible();
   await expect(page.getByRole('table')).toContainText('정산');
-  await expect(
-    page.getByText('출시·공개 등록 기능은 준비 중입니다.'),
-  ).toBeVisible();
-  await expect(page.getByTestId('release-button')).toHaveCount(0);
+  await expect(page.getByTestId('release-button')).toBeVisible();
   await page.screenshot({
     path: info.outputPath('team-settlement-paid-contract.png'),
     fullPage: true,
@@ -113,6 +135,24 @@ test('계약 화면: 환불 완료 건수·실패 안내·새로고침·0건 처
   await expect(
     page.getByRole('progressbar', { name: '환불 완료율' }),
   ).toHaveCount(0);
+});
+
+test('계약 화면: A 출시 등록 후 프로젝트·정산 캐시를 함께 갱신한다', async ({ page }) => {
+  const body = success();
+  await mockApi(page, () => ({ status: 200, body }));
+  await page.route('**/api/manage/projects/12/release', async route => {
+    expect(route.request().postDataJSON()).toEqual({ releaseUrl: 'https://example.com/released' });
+    body.status = 'RELEASED'; body.releasedAt = now; body.releaseUrl = 'https://example.com/released';
+    await route.fulfill({ json: { status: 'RELEASED', releasedAt: now } });
+  });
+  await page.goto('/manage/projects/12/settlement');
+  await page.getByLabel('출시·공개 URL (선택)').fill('https://example.com/released');
+  await page.getByTestId('release-button').click();
+  await page.getByRole('dialog').getByRole('button', { name: '확인', exact: true }).click();
+  await expect(page.getByText('출시·공개가 등록되었습니다.')).toBeVisible();
+  await expect(page.getByText('출시·공개가 완료되었습니다.')).toBeVisible();
+  await expect(page.getByRole('link', { name: '출시·공개 링크 보기' })).toHaveAttribute('href', body.releaseUrl!);
+  await expect(page.getByTestId('release-button')).toHaveCount(0);
 });
 
 test('계약 화면: 판정 전·반려·지급 실패·출시 정보와 안전한 링크', async ({
