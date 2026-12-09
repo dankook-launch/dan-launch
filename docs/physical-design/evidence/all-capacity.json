@@ -1,0 +1,541 @@
+{
+  "date": "2026-12-09",
+  "base": "b0acaae7c6db4ff62618fa6d317257bc82fc99fc",
+  "postgres": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "scope": "Unified synthetic 20-table storage, not financial integrity, actual growth, workload or production footprint. FK/CHECK/UNIQUE/triggers retained; FULL VACUUM compacted all tables.",
+  "assumptions": {
+    "counts_initial_growth": {
+      "member": [
+        5000,
+        1500
+      ],
+      "team": [
+        300,
+        100
+      ],
+      "team_member": [
+        1200,
+        400
+      ],
+      "project": [
+        200,
+        200
+      ],
+      "review": [
+        260,
+        260
+      ],
+      "notice": [
+        600,
+        600
+      ],
+      "benefit": [
+        800,
+        800
+      ],
+      "pledge": [
+        16000,
+        16000
+      ],
+      "pledge_benefit": [
+        28000,
+        28000
+      ],
+      "wallet": [
+        5201,
+        1700
+      ],
+      "payment": [
+        26200,
+        26200
+      ],
+      "transfer": [
+        29960,
+        29960
+      ],
+      "request_key": [
+        30000,
+        30000
+      ],
+      "job": [
+        500,
+        500
+      ],
+      "refund": [
+        3500,
+        3500
+      ],
+      "settlement": [
+        130,
+        130
+      ],
+      "settlement_item": [
+        10400,
+        10400
+      ],
+      "delivery": [
+        20000,
+        20000
+      ],
+      "email_log": [
+        21000,
+        21000
+      ],
+      "reward_batch": [
+        1800,
+        1800
+      ]
+    },
+    "transfer": "29960 = 26200 payments + 3500 refunds + 260 settlements; common 30000 is approximate",
+    "request_key": "28000 legacy + 2000 Q3 per year; Q3 success 90%; UUID keys",
+    "retention": "no deletion; stable synthetic strings/state ratios; growth scenarios, NOT longitudinal observations",
+    "excluded": "WAL, catalogs, sequences, backups, OS, real MVCC bloat; financial IC checks deliberately not claimed"
+  },
+  "sources": {
+    "backend/src/main/resources/db/migration/V1__baseline.sql": "5735f397af0c55135d3938b4ac8cb5cfcc6e936c1b926181b6ebc4f2243360f5",
+    "backend/src/main/resources/db/migration/V101__a_views.sql": "e9112c61d29d8d32d1251c014ffffe896dff44f726dd581a411d2a5da75afaef",
+    "backend/src/main/resources/db/migration/V201__b_views.sql": "49099105994b4e7d6649871d9248483e56df7d7b2b18cbd63be9c9e58b340f10",
+    "backend/src/main/resources/db/migration/V202__b_progress_index_only.sql": "ffd1fad1842a9f41478a09514b39dba475221b02b36b51ca2c27306a27e0d2ea",
+    "backend/src/main/resources/db/migration/V301__c_bound_reward_requests.sql": "03ff1f5e0d5183da23bbe35bf2032855bab143616043ef3cbbcef74345603df9",
+    "backend/src/main/resources/db/migration/V401__d_reward_batch.sql": "f91d9ea6c73e66d0ee4e466cc0f1bce3be745d81b1fcac7c4f6352a2a1d6df0f",
+    "ops/measurements/d-fixture.sql": "2ba6de530389f350958a11f3899994352ca299c52e070cf1f80a151474148333",
+    "ops/measurements/all-capacity.py": "a9e7f791524b7ae4f66e9fbf7616e3aaf32f0725c852f44308cc259b3fea1043"
+  },
+  "scenarios": {
+    "0": {
+      "tables": {
+        "member": {
+          "rows": 5000,
+          "average_row_bytes": 180.4816,
+          "table_bytes": 933888,
+          "indexes_bytes": 401408,
+          "total_bytes": 1335296
+        },
+        "team": {
+          "rows": 300,
+          "average_row_bytes": 160.0,
+          "table_bytes": 65536,
+          "indexes_bytes": 16384,
+          "total_bytes": 81920
+        },
+        "team_member": {
+          "rows": 1200,
+          "average_row_bytes": 64.4975,
+          "table_bytes": 90112,
+          "indexes_bytes": 172032,
+          "total_bytes": 262144
+        },
+        "project": {
+          "rows": 200,
+          "average_row_bytes": 1535.0,
+          "table_bytes": 417792,
+          "indexes_bytes": 73728,
+          "total_bytes": 491520
+        },
+        "review": {
+          "rows": 260,
+          "average_row_bytes": 103.98846153846154,
+          "table_bytes": 40960,
+          "indexes_bytes": 32768,
+          "total_bytes": 73728
+        },
+        "notice": {
+          "rows": 600,
+          "average_row_bytes": 791.88,
+          "table_bytes": 499712,
+          "indexes_bytes": 65536,
+          "total_bytes": 565248
+        },
+        "benefit": {
+          "rows": 800,
+          "average_row_bytes": 78.99625,
+          "table_bytes": 98304,
+          "indexes_bytes": 49152,
+          "total_bytes": 147456
+        },
+        "pledge": {
+          "rows": 16000,
+          "average_row_bytes": 73.6498125,
+          "table_bytes": 1253376,
+          "indexes_bytes": 2121728,
+          "total_bytes": 3375104
+        },
+        "pledge_benefit": {
+          "rows": 28000,
+          "average_row_bytes": 55.999892857142854,
+          "table_bytes": 1687552,
+          "indexes_bytes": 1359872,
+          "total_bytes": 3047424
+        },
+        "wallet": {
+          "rows": 5201,
+          "average_row_bytes": 55.99942318784849,
+          "table_bytes": 401408,
+          "indexes_bytes": 344064,
+          "total_bytes": 745472
+        },
+        "payment": {
+          "rows": 26200,
+          "average_row_bytes": 68.94645038167938,
+          "table_bytes": 1925120,
+          "indexes_bytes": 1843200,
+          "total_bytes": 3768320
+        },
+        "transfer": {
+          "rows": 29960,
+          "average_row_bytes": 85.32967289719626,
+          "table_bytes": 2703360,
+          "indexes_bytes": 3219456,
+          "total_bytes": 5922816
+        },
+        "request_key": {
+          "rows": 30000,
+          "average_row_bytes": 141.14666666666668,
+          "table_bytes": 4440064,
+          "indexes_bytes": 2752512,
+          "total_bytes": 7192576
+        },
+        "job": {
+          "rows": 500,
+          "average_row_bytes": 80.794,
+          "table_bytes": 49152,
+          "indexes_bytes": 65536,
+          "total_bytes": 114688
+        },
+        "refund": {
+          "rows": 3500,
+          "average_row_bytes": 80.77057142857143,
+          "table_bytes": 311296,
+          "indexes_bytes": 212992,
+          "total_bytes": 524288
+        },
+        "settlement": {
+          "rows": 130,
+          "average_row_bytes": 103.93076923076923,
+          "table_bytes": 24576,
+          "indexes_bytes": 49152,
+          "total_bytes": 73728
+        },
+        "settlement_item": {
+          "rows": 10400,
+          "average_row_bytes": 47.99971153846154,
+          "table_bytes": 548864,
+          "indexes_bytes": 598016,
+          "total_bytes": 1146880
+        },
+        "delivery": {
+          "rows": 20000,
+          "average_row_bytes": 208.0,
+          "table_bytes": 4325376,
+          "indexes_bytes": 1458176,
+          "total_bytes": 5783552
+        },
+        "email_log": {
+          "rows": 21000,
+          "average_row_bytes": 366.0967619047619,
+          "table_bytes": 8118272,
+          "indexes_bytes": 679936,
+          "total_bytes": 8798208
+        },
+        "reward_batch": {
+          "rows": 1800,
+          "average_row_bytes": 119.99833333333333,
+          "table_bytes": 229376,
+          "indexes_bytes": 180224,
+          "total_bytes": 409600
+        }
+      },
+      "total_bytes": 43859968
+    },
+    "1": {
+      "tables": {
+        "member": {
+          "rows": 6500,
+          "average_row_bytes": 180.5550769230769,
+          "table_bytes": 1212416,
+          "indexes_bytes": 507904,
+          "total_bytes": 1720320
+        },
+        "team": {
+          "rows": 400,
+          "average_row_bytes": 160.0,
+          "table_bytes": 81920,
+          "indexes_bytes": 32768,
+          "total_bytes": 114688
+        },
+        "team_member": {
+          "rows": 1600,
+          "average_row_bytes": 64.498125,
+          "table_bytes": 114688,
+          "indexes_bytes": 221184,
+          "total_bytes": 335872
+        },
+        "project": {
+          "rows": 400,
+          "average_row_bytes": 1535.0,
+          "table_bytes": 827392,
+          "indexes_bytes": 106496,
+          "total_bytes": 933888
+        },
+        "review": {
+          "rows": 520,
+          "average_row_bytes": 103.99423076923077,
+          "table_bytes": 65536,
+          "indexes_bytes": 49152,
+          "total_bytes": 114688
+        },
+        "notice": {
+          "rows": 1200,
+          "average_row_bytes": 791.94,
+          "table_bytes": 991232,
+          "indexes_bytes": 90112,
+          "total_bytes": 1081344
+        },
+        "benefit": {
+          "rows": 1600,
+          "average_row_bytes": 78.998125,
+          "table_bytes": 180224,
+          "indexes_bytes": 73728,
+          "total_bytes": 253952
+        },
+        "pledge": {
+          "rows": 32000,
+          "average_row_bytes": 73.64990625,
+          "table_bytes": 2506752,
+          "indexes_bytes": 4169728,
+          "total_bytes": 6676480
+        },
+        "pledge_benefit": {
+          "rows": 56000,
+          "average_row_bytes": 55.99994642857143,
+          "table_bytes": 3375104,
+          "indexes_bytes": 2695168,
+          "total_bytes": 6070272
+        },
+        "wallet": {
+          "rows": 6901,
+          "average_row_bytes": 55.999565280394144,
+          "table_bytes": 524288,
+          "indexes_bytes": 425984,
+          "total_bytes": 950272
+        },
+        "payment": {
+          "rows": 52400,
+          "average_row_bytes": 68.94650763358779,
+          "table_bytes": 3850240,
+          "indexes_bytes": 3506176,
+          "total_bytes": 7356416
+        },
+        "transfer": {
+          "rows": 59920,
+          "average_row_bytes": 85.32972296395194,
+          "table_bytes": 5406720,
+          "indexes_bytes": 6365184,
+          "total_bytes": 11771904
+        },
+        "request_key": {
+          "rows": 60000,
+          "average_row_bytes": 141.14666666666668,
+          "table_bytes": 8871936,
+          "indexes_bytes": 5480448,
+          "total_bytes": 14352384
+        },
+        "job": {
+          "rows": 1000,
+          "average_row_bytes": 80.797,
+          "table_bytes": 90112,
+          "indexes_bytes": 90112,
+          "total_bytes": 180224
+        },
+        "refund": {
+          "rows": 7000,
+          "average_row_bytes": 80.771,
+          "table_bytes": 606208,
+          "indexes_bytes": 376832,
+          "total_bytes": 983040
+        },
+        "settlement": {
+          "rows": 260,
+          "average_row_bytes": 103.9423076923077,
+          "table_bytes": 40960,
+          "indexes_bytes": 49152,
+          "total_bytes": 90112
+        },
+        "settlement_item": {
+          "rows": 20800,
+          "average_row_bytes": 47.99985576923077,
+          "table_bytes": 1089536,
+          "indexes_bytes": 1155072,
+          "total_bytes": 2244608
+        },
+        "delivery": {
+          "rows": 40000,
+          "average_row_bytes": 208.0,
+          "table_bytes": 8634368,
+          "indexes_bytes": 2867200,
+          "total_bytes": 11501568
+        },
+        "email_log": {
+          "rows": 42000,
+          "average_row_bytes": 366.38209523809525,
+          "table_bytes": 16244736,
+          "indexes_bytes": 1335296,
+          "total_bytes": 17580032
+        },
+        "reward_batch": {
+          "rows": 3600,
+          "average_row_bytes": 119.99916666666667,
+          "table_bytes": 458752,
+          "indexes_bytes": 327680,
+          "total_bytes": 786432
+        }
+      },
+      "total_bytes": 85098496
+    },
+    "3": {
+      "tables": {
+        "member": {
+          "rows": 9500,
+          "average_row_bytes": 180.63242105263157,
+          "table_bytes": 1769472,
+          "indexes_bytes": 720896,
+          "total_bytes": 2490368
+        },
+        "team": {
+          "rows": 600,
+          "average_row_bytes": 160.0,
+          "table_bytes": 114688,
+          "indexes_bytes": 32768,
+          "total_bytes": 147456
+        },
+        "team_member": {
+          "rows": 2400,
+          "average_row_bytes": 64.49875,
+          "table_bytes": 172032,
+          "indexes_bytes": 278528,
+          "total_bytes": 450560
+        },
+        "project": {
+          "rows": 800,
+          "average_row_bytes": 1535.0,
+          "table_bytes": 1646592,
+          "indexes_bytes": 122880,
+          "total_bytes": 1769472
+        },
+        "review": {
+          "rows": 1040,
+          "average_row_bytes": 103.99711538461538,
+          "table_bytes": 122880,
+          "indexes_bytes": 65536,
+          "total_bytes": 188416
+        },
+        "notice": {
+          "rows": 2400,
+          "average_row_bytes": 791.97,
+          "table_bytes": 1974272,
+          "indexes_bytes": 139264,
+          "total_bytes": 2113536
+        },
+        "benefit": {
+          "rows": 3200,
+          "average_row_bytes": 78.9990625,
+          "table_bytes": 352256,
+          "indexes_bytes": 122880,
+          "total_bytes": 475136
+        },
+        "pledge": {
+          "rows": 64000,
+          "average_row_bytes": 73.649953125,
+          "table_bytes": 5005312,
+          "indexes_bytes": 8273920,
+          "total_bytes": 13279232
+        },
+        "pledge_benefit": {
+          "rows": 112000,
+          "average_row_bytes": 55.99997321428572,
+          "table_bytes": 6750208,
+          "indexes_bytes": 5349376,
+          "total_bytes": 12099584
+        },
+        "wallet": {
+          "rows": 10301,
+          "average_row_bytes": 55.99970876613921,
+          "table_bytes": 786432,
+          "indexes_bytes": 614400,
+          "total_bytes": 1400832
+        },
+        "payment": {
+          "rows": 104800,
+          "average_row_bytes": 68.94653625954199,
+          "table_bytes": 7692288,
+          "indexes_bytes": 6782976,
+          "total_bytes": 14475264
+        },
+        "transfer": {
+          "rows": 119840,
+          "average_row_bytes": 85.32974799732978,
+          "table_bytes": 10813440,
+          "indexes_bytes": 12664832,
+          "total_bytes": 23478272
+        },
+        "request_key": {
+          "rows": 120000,
+          "average_row_bytes": 141.14666666666668,
+          "table_bytes": 17727488,
+          "indexes_bytes": 10919936,
+          "total_bytes": 28647424
+        },
+        "job": {
+          "rows": 2000,
+          "average_row_bytes": 80.7985,
+          "table_bytes": 172032,
+          "indexes_bytes": 147456,
+          "total_bytes": 319488
+        },
+        "refund": {
+          "rows": 14000,
+          "average_row_bytes": 80.77121428571428,
+          "table_bytes": 1204224,
+          "indexes_bytes": 688128,
+          "total_bytes": 1892352
+        },
+        "settlement": {
+          "rows": 520,
+          "average_row_bytes": 103.94807692307693,
+          "table_bytes": 65536,
+          "indexes_bytes": 81920,
+          "total_bytes": 147456
+        },
+        "settlement_item": {
+          "rows": 41600,
+          "average_row_bytes": 47.99992788461538,
+          "table_bytes": 2170880,
+          "indexes_bytes": 2277376,
+          "total_bytes": 4448256
+        },
+        "delivery": {
+          "rows": 80000,
+          "average_row_bytes": 208.0,
+          "table_bytes": 17260544,
+          "indexes_bytes": 5685248,
+          "total_bytes": 22945792
+        },
+        "email_log": {
+          "rows": 84000,
+          "average_row_bytes": 366.52476190476193,
+          "table_bytes": 32505856,
+          "indexes_bytes": 2670592,
+          "total_bytes": 35176448
+        },
+        "reward_batch": {
+          "rows": 7200,
+          "average_row_bytes": 119.99958333333333,
+          "table_bytes": 909312,
+          "indexes_bytes": 622592,
+          "total_bytes": 1531904
+        }
+      },
+      "total_bytes": 167477248
+    }
+  }
+}

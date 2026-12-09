@@ -1,5 +1,18 @@
 # D 작업 진행 기록
 
+## 2026-12-09 — D 최종 인계·동일 조건 공간·로컬 운영 검증
+
+최신 main `b0acaae`에서 `chore/D-final-handoff`를 분기했다. 사용자가 로컬 운영용 Docker를 완료 범위로 지정했다. AGENTS의 D 소유 7개 테이블, Q3/실제 A/demo 완료 상태, D.10 및 요구사항별 API·UI·테스트·원고 인계를 동기화했다. 과거 계획은 archive에 보존했으며 아래 기록의 A/Q3 대기와 미병합 표현은 당시 상태다.
+
+- 전체 20테이블 동일 조건 합성 적재: 초기 41.828MiB / 1년 81.156MiB / 3년 159.719MiB. 가정 기반 미래 규모·초기 실측 보정 모델·과거 다른 fixture 합계를 구분했다.
+- 전용 `dan-launch-d-ops` 운영 스택(18081): 제한 앱/owner/backup/monitor 역할, KST 자정 백업 cron, 분 단위 감시·14일 JSONL 유지. 실제 cron 백업과 연속 감시 2표본 확인.
+- 공통 권한 누락 2개 수정: reward_batch INSERT, 팀 행 잠금용 UPDATE(team_id). table-wide team UPDATE와 reward_batch UPDATE/DELETE는 거부. 실제 API Q3 저장/재요청 및 SQL 권한 확인.
+- 새 DB 복원·권한 재적용·앱 전환 후 동일 Q3 결과 유지, 실제 충전, IC-1~4 0, 원본 보존 등 19체크 통과. 최초 실패와 후속 파일 접근 범위 재검증을 별도 보존.
+- 실제 60초 스케줄러 지연: 1개 최대 57.764초, 50개 57.825초, 120개+70초 잠금 182.500초. 합성 후원 0건, 3개 환경이 호스트 공유. SLA/전체 API 부하 검증으로 확대하지 않는다.
+- 기존 main의 backend 173·frontend 9·전체 시연 242.3초는 이전 기록이다. 이번 작업에서는 새 운영/API/복구/공간/지연 검증을 실행했다. Java·프론트 기능 소스와 마이그레이션 변경은 없다.
+
+[D 최종 인계](d-final-handoff.md), [물리 설계 11장](../physical-design/11-local-operations.md), [운영 실행서](../../ops/runtime/README.md)에 재현법·근거·한계를 정리했다. 외부 서버·장기 운영 관측은 완료 범위 밖이며 GitHub push/PR/CI/merge는 별도다. #8/#12/#16/#20은 닫지 않았다.
+
 ## 2026-12-08 — demo 및 전체 연속 시연 보완
 
 사용자 지시로 다른 팀원에게 요청하기 전에 DemoDataLoader/DemoFaultInjector를 구현했다. 실제 업무 서비스로 8회원·2팀·8프로젝트를 준비하고, 일반 프로필 비활성/재기동 보존/환불 실패와 재시도를 검증했다. 단일 서버의 1~17단계 연속 브라우저 시연 1건(242.3초)이 통과했다. [실행서](demo-runbook.md)와 [잔여 점검](a-remaining-work-audit.md)을 참조한다. Q3 두 테이블 실측·20테이블 취합·8장 TS 근거도 갱신했다. 이 변경의 main 반영과 PR #29 병합은 각각 CI·팀 공유 확인 후 진행한다.

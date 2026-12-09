@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-09",
+  "base": "b0acaae7c6db4ff62618fa6d317257bc82fc99fc",
+  "checks": {
+    "python_syntax": "6 files passed",
+    "shell_syntax": "start.sh passed",
+    "document_links": "new handoff/plan/operations/runbook passed",
+    "git_diff_check": "passed",
+    "secrets_scan": "generated local credentials absent from candidate files",
+    "pdf": "107 pages, 46 sections; all-page contact-sheet visual review and full-size pages 71/72/105/106/107 inspected"
+  },
+  "not_rerun": [
+    "full backend 173-test suite",
+    "frontend unit/build/lint suite (existing main evidence referenced)",
+    "full browser 1-17 demo"
+  ],
+  "sources": {
+    "ops/runtime/job.py": "d4fbdb420b9e650b6009f85705d00492a1d76467948a3298bc43a9fa37db1382",
+    "ops/runtime/manage.py": "6bfa3efce77b308c2227a5b3b574a55b96feb3ec4de019090bcbfd7611758cfe",
+    "ops/runtime/verify.py": "d6b8459e0103b4625712f6c5d8142edb3a1fcbc3725c4879df8d7ff33715105c",
+    "ops/runtime/compose.yml": "dad0efb181816e127e84650c40c49b7fc56f93a0bc36fd7b43228d6a9a08c935",
+    "ops/db-roles.sql": "087680eaaee253584dddea45e5c270a62eb7f866f330bd95c44371607b2bf2cf",
+    "ops/verify-db-roles.sql": "dde82c3bc06ea36a0e17ed489b6c8a6c10034d498ec569267084bc6360d2c211",
+    "output/pdf/dan-launch-physical-design.pdf": "6adaf440650cce028dfcb1e908402bfe229924f1bcb18e8d45748108b4e06014"
+  }
+}

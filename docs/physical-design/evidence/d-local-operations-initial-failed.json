@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-09",
+  "base": "b0acaae7c6db4ff62618fa6d317257bc82fc99fc",
+  "scope": "Dedicated LOCAL Docker, real APIs, restricted app role; not remote deployment, long-term observation or disaster RTO",
+  "checks": [
+    {
+      "name": "app uses restricted runtime role",
+      "details": "launch_app"
+    },
+    {
+      "name": "C role matrix incl reward_batch INSERT and no UPDATE/DELETE",
+      "details": null
+    },
+    {
+      "name": "pre-fix missing reward_batch INSERT reproduced and rolled back",
+      "details": null
+    },
+    {
+      "name": "monitor cannot read member; backup cannot update wallets",
+      "details": null
+    },
+    {
+      "name": "daily midnight Asia/Seoul cron installed",
+      "details": "SHELL=/bin/bash\nPATH=/usr/local/bin:/usr/bin:/bin\n0 0 * * * root flock -n /run/launch-backup.lock python3 /workspace/ops/runtime/job.py backup >> /metrics/cron.log 2>&1\n* * * * * root flock -n /run/launch-monitor.lock python3 /workspace/ops/runtime/job.py monitor >> /metrics/cron.log 2>&1"
+    },
+    {
+      "name": "actual cron-triggered backup succeeded",
+      "details": {
+        "at": "2026-12-09T11:52:01.931563+00:00",
+        "database": "launch",
+        "job": "backup",
+        "ok": true,
+        "archive": "launch_20261209T115201Z_0ja9pC.dump",
+        "bytes": 84234,
+        "elapsed_seconds": 0.081
+      }
+    }
+  ],
+  "result": "failed",
+  "error": ""
+}

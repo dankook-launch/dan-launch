@@ -33,7 +33,7 @@ class DesignDoc(BaseDocTemplate):
         self.addPageTemplates(PageTemplate(id='body',frames=[Frame(self.leftMargin,self.bottomMargin,self.width,self.height,id='normal')],onPage=self.decorate))
     def decorate(self,c,d):
         c.setFont('Korean',7);c.setFillColor(GREY)
-        c.drawString(self.leftMargin,self.pagesize[1]-24,self.title_text+' | 2026-12-08 편집')
+        c.drawString(self.leftMargin,self.pagesize[1]-24,self.title_text+' | 2026-12-09 편집')
         c.drawRightString(self.pagesize[0]-42,22,str(d.page))
     def afterFlowable(self,f):
         if isinstance(f,Paragraph) and getattr(f,'toc_title',None):
@@ -61,11 +61,11 @@ def main():
     files=sorted(x for x in source.glob('*.md') if re.match(r'^\d\d-',x.name))
     doc=DesignDoc(out/'dan-launch-physical-design.pdf','단국 Launch 물리적 설계서',landscape(A4))
     story=[Spacer(1,85),Paragraph('DANKOOK LAUNCH',styles['h2']),Paragraph('단국 Launch<br/>물리적 설계서',ParagraphStyle('cover',parent=styles['h1'],fontSize=34,leading=48)),
-      Spacer(1,28),Paragraph('데이터베이스설계 · 지도교수 나연묵<br/>강동규 · 문형주 · 박세웅 · 정유찬<br/>2026년 12월 8일 | 구현·측정 근거 통합 편집본',styles['body']),
+      Spacer(1,28),Paragraph('데이터베이스설계 · 지도교수 나연묵<br/>강동규 · 문형주 · 박세웅 · 정유찬<br/>2026년 12월 9일 | 구현·측정 근거 통합 편집본',styles['body']),
       Spacer(1,18),Paragraph('20개 업무 테이블 · A/B/C/D 원고 취합 · 실제 측정과 계획 가정 구분',styles['body']),PageBreak(),Paragraph('목차',styles['h1'])]
     toc=TableOfContents();toc.levelStyles=[ParagraphStyle('toc',parent=styles['body'],leading=13,spaceAfter=4)]
     story += [toc,PageBreak()]
-    combined=['# 단국 Launch 물리적 설계서\n\n데이터베이스설계 / 나연묵 교수 / 강동규·문형주·박세웅·정유찬\n\n편집일: 2026-12-08\n\n## 목차\n']
+    combined=['# 단국 Launch 물리적 설계서\n\n데이터베이스설계 / 나연묵 교수 / 강동규·문형주·박세웅·정유찬\n\n편집일: 2026-12-09\n\n## 목차\n']
     combined += [f'- [{x.stem}](#{x.stem})' for x in files]
     for index,file in enumerate(files):
         raw=file.read_text(encoding='utf-8')

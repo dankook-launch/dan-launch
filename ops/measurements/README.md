@@ -43,3 +43,7 @@ python3 ops/measurements/d-operations-list.py
 `backend/src/test/resources/settle/operations-list-before.sql`의 고정 이전 SQL과 현재 Java JDBC SQL을 같은 일회용 DB에서 비교한다. 같은 fixture의 1/2/4배에서 47개 경계 페이지·빈 DB 결과를 대조하고, 첫/중간/마지막 20건 페이지·첫 100건 페이지의 실행계획을 측정한다. 전후 실행 순서를 번갈아 바꾸고 최초 1쌍 워밍업 후 각 5개 시간·중간값·대표 계획을 보존한다. 출력 경로/기존 파일 보존/격리 컨테이너 삭제 규칙은 위와 같다.
 
 원래 `d-physical-measurement.json`은 PR #35 당시 질의의 역사적 근거로 보존한다. 현재 d-physical.py를 재실행하면 최적화된 목록 SQL이 추출된다. 전후 비교 결과는 별도 `d-operations-list-measurement.json`이며 이전 측정의 시간과 섞어 향상률을 계산하지 않는다. 금융 무결성/실제 운영 부하/전체 API 지연을 측정하는 실행기는 아니다.
+
+## 2026-12-09 전체 공간·마감 지연 보완
+
+`all-capacity.py`는 20테이블을 같은 조건으로 초기/1년/3년 규모 적재한다. `closing-latency.py`는 실제 60초 스케줄러의 1/50/120개 대상(마지막 조건은 70초 잠금)을 측정한다. 기존 D 실측은 보존한다. 실행·부작용·출력 경로는 [로컬 운영 실행서](../runtime/README.md), 가정과 해석은 [11장](../../docs/physical-design/11-local-operations.md)을 따른다.

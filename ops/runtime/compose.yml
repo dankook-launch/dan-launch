@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
+    environment:
+      POSTGRES_DB: launch
+      POSTGRES_USER: launch
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?}
+      TZ: Asia/Seoul
+    volumes: ["db:/var/lib/postgresql/data", "../../ops:/workspace/ops:ro", "../../backend/src/main/resources/settle:/workspace/backend/src/main/resources/settle:ro", "archives:/backup"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U launch -d launch"]
+      interval: 3s
+      retries: 30
+    restart: unless-stopped
+  app:
+    image: dan-launch-d-ops-app
+    build: ../..
+    ports: ["127.0.0.1:18081:8080"]
+    environment:
+      DB_HOST: db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${APP_DB:-launch}
+      DB_USER: ${APP_USER:-launch_app}
+      DB_PASSWORD: ${APP_PASSWORD:?}
+      SPRING_FLYWAY_USER: ${OWNER_USER:-launch_owner}
+      SPRING_FLYWAY_PASSWORD: ${OWNER_PASSWORD:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      SPRING_PROFILES_ACTIVE: demo
+      APP_SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
+    depends_on:
+      db: {condition: service_healthy}
+    restart: unless-stopped
+  jobs:
+    build:
+      context: ../..
+      dockerfile: ops/runtime/Dockerfile
+    environment:
+      DB_NAME: ${APP_DB:-launch}
+    volumes: ["../../ops:/workspace/ops:ro", "../../.d-ops.local/backup.pgpass:/config/backup.pgpass:ro", "../../.d-ops.local/monitor.pgpass:/config/monitor.pgpass:ro", "archives:/backup", "metrics:/metrics"]
+    depends_on:
+      db: {condition: service_healthy}
+    restart: unless-stopped
+volumes:
+  db:
+  archives:
+  metrics:

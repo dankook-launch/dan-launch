@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-09",
+  "base": "b0acaae7c6db4ff62618fa6d317257bc82fc99fc",
+  "scope": "Actual scheduler, synthetic zero-pledge projects, no normal API workload or SLA claim. Three runs in separate DBs concurrently share host resources.",
+  "source_sha256": "17a20307133609963c95a6a0435cba52284ce977503877f8443db0495062a28d",
+  "scenarios": [],
+  "result": "failed",
+  "error": "ERROR:  null value in column \"video_url\" of relation \"project\" violates not-null constraint\nDETAIL:  Failing row contains (1, 1, 측정 1, 합성, DIGITAL, https://example.invalid/x, null, null, 측정, 베타, 10000, 2026-12-08 11:52:42.06524+00, 2026-12-10 11:52:42.06524+00, 2026-12-19, ONGOING, CUMULATIVE, 0.0600, null, null, null, null).\n"
+}

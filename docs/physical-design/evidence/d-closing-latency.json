@@ -1,0 +1,953 @@
+{
+  "date": "2026-12-09",
+  "base": "b0acaae7c6db4ff62618fa6d317257bc82fc99fc",
+  "scope": "Actual scheduler, synthetic zero-pledge projects, no normal API workload or SLA claim. Three runs in separate DBs concurrently share host resources.",
+  "source_sha256": "eaa53cb23096970301ee6c2ce8857b0d2fb5565e5bd55d8a93a6a7c4cc9e43f7",
+  "scenarios": [
+    {
+      "count": 50,
+      "held_lock_seconds": 0,
+      "delay_ms": 60000,
+      "latency_seconds": {
+        "min": 57.761911,
+        "median": 57.800404,
+        "max": 57.825215
+      },
+      "projects": [
+        {
+          "project_id": 1,
+          "status": "FAILED",
+          "latency_seconds": 57.761911
+        },
+        {
+          "project_id": 2,
+          "status": "FAILED",
+          "latency_seconds": 57.766679
+        },
+        {
+          "project_id": 3,
+          "status": "FAILED",
+          "latency_seconds": 57.769484
+        },
+        {
+          "project_id": 4,
+          "status": "FAILED",
+          "latency_seconds": 57.772285
+        },
+        {
+          "project_id": 5,
+          "status": "FAILED",
+          "latency_seconds": 57.774806
+        },
+        {
+          "project_id": 6,
+          "status": "FAILED",
+          "latency_seconds": 57.7767
+        },
+        {
+          "project_id": 7,
+          "status": "FAILED",
+          "latency_seconds": 57.778268
+        },
+        {
+          "project_id": 8,
+          "status": "FAILED",
+          "latency_seconds": 57.779689
+        },
+        {
+          "project_id": 9,
+          "status": "FAILED",
+          "latency_seconds": 57.781018
+        },
+        {
+          "project_id": 10,
+          "status": "FAILED",
+          "latency_seconds": 57.782385
+        },
+        {
+          "project_id": 11,
+          "status": "FAILED",
+          "latency_seconds": 57.783599
+        },
+        {
+          "project_id": 12,
+          "status": "FAILED",
+          "latency_seconds": 57.784887
+        },
+        {
+          "project_id": 13,
+          "status": "FAILED",
+          "latency_seconds": 57.786042
+        },
+        {
+          "project_id": 14,
+          "status": "FAILED",
+          "latency_seconds": 57.787129
+        },
+        {
+          "project_id": 15,
+          "status": "FAILED",
+          "latency_seconds": 57.78857
+        },
+        {
+          "project_id": 16,
+          "status": "FAILED",
+          "latency_seconds": 57.789663
+        },
+        {
+          "project_id": 17,
+          "status": "FAILED",
+          "latency_seconds": 57.790691
+        },
+        {
+          "project_id": 18,
+          "status": "FAILED",
+          "latency_seconds": 57.791706
+        },
+        {
+          "project_id": 19,
+          "status": "FAILED",
+          "latency_seconds": 57.792739
+        },
+        {
+          "project_id": 20,
+          "status": "FAILED",
+          "latency_seconds": 57.793746
+        },
+        {
+          "project_id": 21,
+          "status": "FAILED",
+          "latency_seconds": 57.794931
+        },
+        {
+          "project_id": 22,
+          "status": "FAILED",
+          "latency_seconds": 57.79586
+        },
+        {
+          "project_id": 23,
+          "status": "FAILED",
+          "latency_seconds": 57.79679
+        },
+        {
+          "project_id": 24,
+          "status": "FAILED",
+          "latency_seconds": 57.797702
+        },
+        {
+          "project_id": 25,
+          "status": "FAILED",
+          "latency_seconds": 57.798728
+        },
+        {
+          "project_id": 26,
+          "status": "FAILED",
+          "latency_seconds": 57.800404
+        },
+        {
+          "project_id": 27,
+          "status": "FAILED",
+          "latency_seconds": 57.801828
+        },
+        {
+          "project_id": 28,
+          "status": "FAILED",
+          "latency_seconds": 57.803208
+        },
+        {
+          "project_id": 29,
+          "status": "FAILED",
+          "latency_seconds": 57.80489
+        },
+        {
+          "project_id": 30,
+          "status": "FAILED",
+          "latency_seconds": 57.806071
+        },
+        {
+          "project_id": 31,
+          "status": "FAILED",
+          "latency_seconds": 57.807139
+        },
+        {
+          "project_id": 32,
+          "status": "FAILED",
+          "latency_seconds": 57.808192
+        },
+        {
+          "project_id": 33,
+          "status": "FAILED",
+          "latency_seconds": 57.809112
+        },
+        {
+          "project_id": 34,
+          "status": "FAILED",
+          "latency_seconds": 57.810069
+        },
+        {
+          "project_id": 35,
+          "status": "FAILED",
+          "latency_seconds": 57.811035
+        },
+        {
+          "project_id": 36,
+          "status": "FAILED",
+          "latency_seconds": 57.812084
+        },
+        {
+          "project_id": 37,
+          "status": "FAILED",
+          "latency_seconds": 57.813063
+        },
+        {
+          "project_id": 38,
+          "status": "FAILED",
+          "latency_seconds": 57.81398
+        },
+        {
+          "project_id": 39,
+          "status": "FAILED",
+          "latency_seconds": 57.814819
+        },
+        {
+          "project_id": 40,
+          "status": "FAILED",
+          "latency_seconds": 57.815766
+        },
+        {
+          "project_id": 41,
+          "status": "FAILED",
+          "latency_seconds": 57.816762
+        },
+        {
+          "project_id": 42,
+          "status": "FAILED",
+          "latency_seconds": 57.817877
+        },
+        {
+          "project_id": 43,
+          "status": "FAILED",
+          "latency_seconds": 57.818921
+        },
+        {
+          "project_id": 44,
+          "status": "FAILED",
+          "latency_seconds": 57.819833
+        },
+        {
+          "project_id": 45,
+          "status": "FAILED",
+          "latency_seconds": 57.820712
+        },
+        {
+          "project_id": 46,
+          "status": "FAILED",
+          "latency_seconds": 57.821639
+        },
+        {
+          "project_id": 47,
+          "status": "FAILED",
+          "latency_seconds": 57.822484
+        },
+        {
+          "project_id": 48,
+          "status": "FAILED",
+          "latency_seconds": 57.823292
+        },
+        {
+          "project_id": 49,
+          "status": "FAILED",
+          "latency_seconds": 57.824244
+        },
+        {
+          "project_id": 50,
+          "status": "FAILED",
+          "latency_seconds": 57.825215
+        }
+      ],
+      "job_counts": {
+        "done": 50,
+        "failed": 0
+      },
+      "blocking_samples": [],
+      "ic": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postgres": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+    },
+    {
+      "count": 1,
+      "held_lock_seconds": 0,
+      "delay_ms": 60000,
+      "latency_seconds": {
+        "min": 57.763541,
+        "median": 57.763541,
+        "max": 57.763541
+      },
+      "projects": [
+        {
+          "project_id": 1,
+          "status": "FAILED",
+          "latency_seconds": 57.763541
+        }
+      ],
+      "job_counts": {
+        "done": 1,
+        "failed": 0
+      },
+      "blocking_samples": [],
+      "ic": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postgres": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+    },
+    {
+      "count": 120,
+      "held_lock_seconds": 70,
+      "delay_ms": 60000,
+      "latency_seconds": {
+        "min": 62.289193,
+        "median": 122.408446,
+        "max": 182.500077
+      },
+      "projects": [
+        {
+          "project_id": 1,
+          "status": "FAILED",
+          "latency_seconds": 122.379321
+        },
+        {
+          "project_id": 2,
+          "status": "FAILED",
+          "latency_seconds": 62.289193
+        },
+        {
+          "project_id": 3,
+          "status": "FAILED",
+          "latency_seconds": 62.292513
+        },
+        {
+          "project_id": 4,
+          "status": "FAILED",
+          "latency_seconds": 62.296299
+        },
+        {
+          "project_id": 5,
+          "status": "FAILED",
+          "latency_seconds": 62.298423
+        },
+        {
+          "project_id": 6,
+          "status": "FAILED",
+          "latency_seconds": 62.300242
+        },
+        {
+          "project_id": 7,
+          "status": "FAILED",
+          "latency_seconds": 62.301853
+        },
+        {
+          "project_id": 8,
+          "status": "FAILED",
+          "latency_seconds": 62.303325
+        },
+        {
+          "project_id": 9,
+          "status": "FAILED",
+          "latency_seconds": 62.304616
+        },
+        {
+          "project_id": 10,
+          "status": "FAILED",
+          "latency_seconds": 62.305917
+        },
+        {
+          "project_id": 11,
+          "status": "FAILED",
+          "latency_seconds": 62.307312
+        },
+        {
+          "project_id": 12,
+          "status": "FAILED",
+          "latency_seconds": 62.308658
+        },
+        {
+          "project_id": 13,
+          "status": "FAILED",
+          "latency_seconds": 62.309746
+        },
+        {
+          "project_id": 14,
+          "status": "FAILED",
+          "latency_seconds": 62.31097
+        },
+        {
+          "project_id": 15,
+          "status": "FAILED",
+          "latency_seconds": 62.312921
+        },
+        {
+          "project_id": 16,
+          "status": "FAILED",
+          "latency_seconds": 62.31498
+        },
+        {
+          "project_id": 17,
+          "status": "FAILED",
+          "latency_seconds": 62.317375
+        },
+        {
+          "project_id": 18,
+          "status": "FAILED",
+          "latency_seconds": 62.318734
+        },
+        {
+          "project_id": 19,
+          "status": "FAILED",
+          "latency_seconds": 62.319946
+        },
+        {
+          "project_id": 20,
+          "status": "FAILED",
+          "latency_seconds": 62.32124
+        },
+        {
+          "project_id": 21,
+          "status": "FAILED",
+          "latency_seconds": 62.322596
+        },
+        {
+          "project_id": 22,
+          "status": "FAILED",
+          "latency_seconds": 62.324426
+        },
+        {
+          "project_id": 23,
+          "status": "FAILED",
+          "latency_seconds": 62.325653
+        },
+        {
+          "project_id": 24,
+          "status": "FAILED",
+          "latency_seconds": 62.326867
+        },
+        {
+          "project_id": 25,
+          "status": "FAILED",
+          "latency_seconds": 62.328084
+        },
+        {
+          "project_id": 26,
+          "status": "FAILED",
+          "latency_seconds": 62.330848
+        },
+        {
+          "project_id": 27,
+          "status": "FAILED",
+          "latency_seconds": 62.33245
+        },
+        {
+          "project_id": 28,
+          "status": "FAILED",
+          "latency_seconds": 62.333551
+        },
+        {
+          "project_id": 29,
+          "status": "FAILED",
+          "latency_seconds": 62.334997
+        },
+        {
+          "project_id": 30,
+          "status": "FAILED",
+          "latency_seconds": 62.336032
+        },
+        {
+          "project_id": 31,
+          "status": "FAILED",
+          "latency_seconds": 62.337323
+        },
+        {
+          "project_id": 32,
+          "status": "FAILED",
+          "latency_seconds": 62.33847
+        },
+        {
+          "project_id": 33,
+          "status": "FAILED",
+          "latency_seconds": 62.339588
+        },
+        {
+          "project_id": 34,
+          "status": "FAILED",
+          "latency_seconds": 62.340665
+        },
+        {
+          "project_id": 35,
+          "status": "FAILED",
+          "latency_seconds": 62.341751
+        },
+        {
+          "project_id": 36,
+          "status": "FAILED",
+          "latency_seconds": 62.342768
+        },
+        {
+          "project_id": 37,
+          "status": "FAILED",
+          "latency_seconds": 62.343865
+        },
+        {
+          "project_id": 38,
+          "status": "FAILED",
+          "latency_seconds": 62.344969
+        },
+        {
+          "project_id": 39,
+          "status": "FAILED",
+          "latency_seconds": 62.345895
+        },
+        {
+          "project_id": 40,
+          "status": "FAILED",
+          "latency_seconds": 62.347075
+        },
+        {
+          "project_id": 41,
+          "status": "FAILED",
+          "latency_seconds": 62.34813
+        },
+        {
+          "project_id": 42,
+          "status": "FAILED",
+          "latency_seconds": 62.349179
+        },
+        {
+          "project_id": 43,
+          "status": "FAILED",
+          "latency_seconds": 62.350182
+        },
+        {
+          "project_id": 44,
+          "status": "FAILED",
+          "latency_seconds": 62.35114
+        },
+        {
+          "project_id": 45,
+          "status": "FAILED",
+          "latency_seconds": 62.352148
+        },
+        {
+          "project_id": 46,
+          "status": "FAILED",
+          "latency_seconds": 62.353099
+        },
+        {
+          "project_id": 47,
+          "status": "FAILED",
+          "latency_seconds": 62.353868
+        },
+        {
+          "project_id": 48,
+          "status": "FAILED",
+          "latency_seconds": 62.354959
+        },
+        {
+          "project_id": 49,
+          "status": "FAILED",
+          "latency_seconds": 62.355892
+        },
+        {
+          "project_id": 50,
+          "status": "FAILED",
+          "latency_seconds": 62.356945
+        },
+        {
+          "project_id": 51,
+          "status": "FAILED",
+          "latency_seconds": 122.385122
+        },
+        {
+          "project_id": 52,
+          "status": "FAILED",
+          "latency_seconds": 122.387301
+        },
+        {
+          "project_id": 53,
+          "status": "FAILED",
+          "latency_seconds": 122.389275
+        },
+        {
+          "project_id": 54,
+          "status": "FAILED",
+          "latency_seconds": 122.390785
+        },
+        {
+          "project_id": 55,
+          "status": "FAILED",
+          "latency_seconds": 122.392631
+        },
+        {
+          "project_id": 56,
+          "status": "FAILED",
+          "latency_seconds": 122.394158
+        },
+        {
+          "project_id": 57,
+          "status": "FAILED",
+          "latency_seconds": 122.396192
+        },
+        {
+          "project_id": 58,
+          "status": "FAILED",
+          "latency_seconds": 122.399133
+        },
+        {
+          "project_id": 59,
+          "status": "FAILED",
+          "latency_seconds": 122.402545
+        },
+        {
+          "project_id": 60,
+          "status": "FAILED",
+          "latency_seconds": 122.40607
+        },
+        {
+          "project_id": 61,
+          "status": "FAILED",
+          "latency_seconds": 122.408446
+        },
+        {
+          "project_id": 62,
+          "status": "FAILED",
+          "latency_seconds": 122.409671
+        },
+        {
+          "project_id": 63,
+          "status": "FAILED",
+          "latency_seconds": 122.410889
+        },
+        {
+          "project_id": 64,
+          "status": "FAILED",
+          "latency_seconds": 122.411934
+        },
+        {
+          "project_id": 65,
+          "status": "FAILED",
+          "latency_seconds": 122.412793
+        },
+        {
+          "project_id": 66,
+          "status": "FAILED",
+          "latency_seconds": 122.413587
+        },
+        {
+          "project_id": 67,
+          "status": "FAILED",
+          "latency_seconds": 122.414536
+        },
+        {
+          "project_id": 68,
+          "status": "FAILED",
+          "latency_seconds": 122.415661
+        },
+        {
+          "project_id": 69,
+          "status": "FAILED",
+          "latency_seconds": 122.4165
+        },
+        {
+          "project_id": 70,
+          "status": "FAILED",
+          "latency_seconds": 122.417267
+        },
+        {
+          "project_id": 71,
+          "status": "FAILED",
+          "latency_seconds": 122.418111
+        },
+        {
+          "project_id": 72,
+          "status": "FAILED",
+          "latency_seconds": 122.419149
+        },
+        {
+          "project_id": 73,
+          "status": "FAILED",
+          "latency_seconds": 122.4203
+        },
+        {
+          "project_id": 74,
+          "status": "FAILED",
+          "latency_seconds": 122.421201
+        },
+        {
+          "project_id": 75,
+          "status": "FAILED",
+          "latency_seconds": 122.422015
+        },
+        {
+          "project_id": 76,
+          "status": "FAILED",
+          "latency_seconds": 122.422725
+        },
+        {
+          "project_id": 77,
+          "status": "FAILED",
+          "latency_seconds": 122.423492
+        },
+        {
+          "project_id": 78,
+          "status": "FAILED",
+          "latency_seconds": 122.424261
+        },
+        {
+          "project_id": 79,
+          "status": "FAILED",
+          "latency_seconds": 122.424984
+        },
+        {
+          "project_id": 80,
+          "status": "FAILED",
+          "latency_seconds": 122.425697
+        },
+        {
+          "project_id": 81,
+          "status": "FAILED",
+          "latency_seconds": 122.426438
+        },
+        {
+          "project_id": 82,
+          "status": "FAILED",
+          "latency_seconds": 122.427171
+        },
+        {
+          "project_id": 83,
+          "status": "FAILED",
+          "latency_seconds": 122.427895
+        },
+        {
+          "project_id": 84,
+          "status": "FAILED",
+          "latency_seconds": 122.428525
+        },
+        {
+          "project_id": 85,
+          "status": "FAILED",
+          "latency_seconds": 122.429197
+        },
+        {
+          "project_id": 86,
+          "status": "FAILED",
+          "latency_seconds": 122.429988
+        },
+        {
+          "project_id": 87,
+          "status": "FAILED",
+          "latency_seconds": 122.430721
+        },
+        {
+          "project_id": 88,
+          "status": "FAILED",
+          "latency_seconds": 122.431478
+        },
+        {
+          "project_id": 89,
+          "status": "FAILED",
+          "latency_seconds": 122.432096
+        },
+        {
+          "project_id": 90,
+          "status": "FAILED",
+          "latency_seconds": 122.432781
+        },
+        {
+          "project_id": 91,
+          "status": "FAILED",
+          "latency_seconds": 122.433518
+        },
+        {
+          "project_id": 92,
+          "status": "FAILED",
+          "latency_seconds": 122.434134
+        },
+        {
+          "project_id": 93,
+          "status": "FAILED",
+          "latency_seconds": 122.434848
+        },
+        {
+          "project_id": 94,
+          "status": "FAILED",
+          "latency_seconds": 122.435756
+        },
+        {
+          "project_id": 95,
+          "status": "FAILED",
+          "latency_seconds": 122.4366
+        },
+        {
+          "project_id": 96,
+          "status": "FAILED",
+          "latency_seconds": 122.437318
+        },
+        {
+          "project_id": 97,
+          "status": "FAILED",
+          "latency_seconds": 122.437978
+        },
+        {
+          "project_id": 98,
+          "status": "FAILED",
+          "latency_seconds": 122.438909
+        },
+        {
+          "project_id": 99,
+          "status": "FAILED",
+          "latency_seconds": 122.439599
+        },
+        {
+          "project_id": 100,
+          "status": "FAILED",
+          "latency_seconds": 182.462796
+        },
+        {
+          "project_id": 101,
+          "status": "FAILED",
+          "latency_seconds": 182.46657
+        },
+        {
+          "project_id": 102,
+          "status": "FAILED",
+          "latency_seconds": 182.468651
+        },
+        {
+          "project_id": 103,
+          "status": "FAILED",
+          "latency_seconds": 182.470295
+        },
+        {
+          "project_id": 104,
+          "status": "FAILED",
+          "latency_seconds": 182.472677
+        },
+        {
+          "project_id": 105,
+          "status": "FAILED",
+          "latency_seconds": 182.475569
+        },
+        {
+          "project_id": 106,
+          "status": "FAILED",
+          "latency_seconds": 182.477438
+        },
+        {
+          "project_id": 107,
+          "status": "FAILED",
+          "latency_seconds": 182.478963
+        },
+        {
+          "project_id": 108,
+          "status": "FAILED",
+          "latency_seconds": 182.480895
+        },
+        {
+          "project_id": 109,
+          "status": "FAILED",
+          "latency_seconds": 182.483458
+        },
+        {
+          "project_id": 110,
+          "status": "FAILED",
+          "latency_seconds": 182.485977
+        },
+        {
+          "project_id": 111,
+          "status": "FAILED",
+          "latency_seconds": 182.487738
+        },
+        {
+          "project_id": 112,
+          "status": "FAILED",
+          "latency_seconds": 182.488955
+        },
+        {
+          "project_id": 113,
+          "status": "FAILED",
+          "latency_seconds": 182.490675
+        },
+        {
+          "project_id": 114,
+          "status": "FAILED",
+          "latency_seconds": 182.492327
+        },
+        {
+          "project_id": 115,
+          "status": "FAILED",
+          "latency_seconds": 182.493943
+        },
+        {
+          "project_id": 116,
+          "status": "FAILED",
+          "latency_seconds": 182.494997
+        },
+        {
+          "project_id": 117,
+          "status": "FAILED",
+          "latency_seconds": 182.495902
+        },
+        {
+          "project_id": 118,
+          "status": "FAILED",
+          "latency_seconds": 182.497223
+        },
+        {
+          "project_id": 119,
+          "status": "FAILED",
+          "latency_seconds": 182.498852
+        },
+        {
+          "project_id": 120,
+          "status": "FAILED",
+          "latency_seconds": 182.500077
+        }
+      ],
+      "job_counts": {
+        "done": 120,
+        "failed": 1
+      },
+      "blocking_samples": [
+        {
+          "elapsed_seconds": 57.72,
+          "blocked": 1
+        },
+        {
+          "elapsed_seconds": 58.83,
+          "blocked": 1
+        },
+        {
+          "elapsed_seconds": 59.99,
+          "blocked": 1
+        },
+        {
+          "elapsed_seconds": 61.15,
+          "blocked": 1
+        }
+      ],
+      "ic": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postgres": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+    }
+  ],
+  "result": "passed"
+}
