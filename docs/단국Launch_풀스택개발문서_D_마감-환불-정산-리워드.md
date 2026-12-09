@@ -52,7 +52,7 @@ ONGOING ──(시스템: end_at 도래, 유효 후원액 < 목표)──▶ FAI
 | **A** 회원·개발팀·프로젝트 | member, team, team_member, project, review, notice | A-01~A-13 | `/api/auth`, `/api/teams`, `/api/manage/projects/{id}`(기본정보·심사·소식·출시), `/api/admin/reviews` | 회원가입·로그인, 내 팀·팀원 관리, 프로젝트 작성·편집, 관리자 심사 | 모노레포 골격, 백엔드 `common`, 보안(세션·CSRF), **프론트 앱 골격·라우터·레이아웃·공용 UI 컴포넌트·API 클라이언트**, `TeamAuthorization`, 테스트 픽스처, 물리적 설계서 편집 |
 | **B** 혜택 그룹·후원 | benefit, pledge, pledge_benefit | B-01~B-09 | `/api/projects`(공개), `/api/me/pledges`, `/api/manage/projects/{id}/benefits` | 메인·프로젝트 탐색, 프로젝트 상세, 후원 확인·결과, 내 후원, 혜택 그룹 편집기 | `BenefitCalculator` |
 | **C** 지갑·결제·원장 | wallet, payment, transfer, request_key | C-01~C-07 | `/api/me/wallet`, `/api/admin/revenue` | 지갑 충전·거래 내역, 관리자 플랫폼 수입, 헤더 잔액 칩 | 지갑·결제·원장·요청 키 서비스, 통합 테스트 기반, **Docker 배포·E2E 테스트** |
-| **D** 마감·환불·정산·리워드 | job, refund, settlement, settlement_item, delivery, email_log | D-01~D-10 | `/api/manage/projects/{id}/settlement`, `/api/manage/projects/{id}/rewards`, `/api/admin/operations`, `/api/admin/refunds`, `/api/admin/settlements`, `/api/admin/integrity` | 리워드 지급, 펀딩 결과·정산·출시, 관리자 운영·정합성 | `RefundService`, 스케줄러, 시연 데이터 로더, 백업 |
+| **D** 마감·환불·정산·리워드 | job, refund, settlement, settlement_item, delivery, email_log, reward_batch | D-01~D-10 | `/api/manage/projects/{id}/settlement`, `/api/manage/projects/{id}/rewards`, `/api/admin/operations`, `/api/admin/refunds`, `/api/admin/settlements`, `/api/admin/integrity` | 리워드 지급, 펀딩 결과·정산·출시, 관리자 운영·정합성 | `RefundService`, 스케줄러, 시연 데이터 로더, 백업 |
 
 ## 2. 기술 스택 선정 (확정)
 
@@ -1439,7 +1439,7 @@ R=읽기, I=삽입, U=수정, D=삭제, (S)=FOR SHARE, (X)=FOR UPDATE.
 
 | 구분 | 내용 |
 |---|---|
-| 소유 테이블 | job, refund, settlement, settlement_item, delivery, email_log (+ Part 1 3.1 예외: 마감 시 project 판정 컬럼, 환불 완료 시 pledge.status) |
+| 소유 테이블 | job, refund, settlement, settlement_item, delivery, email_log, reward_batch (+ Part 1 3.1 예외: 마감 시 project 판정 컬럼, 환불 완료 시 pledge.status) |
 | 기능 | D-01 마감 판정, D-02 실패 프로젝트 환불 등록, D-03 건별 환불 실행, D-04 환불 재실행, D-05 정산·정산 상세 생성, D-06 정산 지급(FEE·PAYOUT), D-07 혜택별 후원자 조회, D-08 리워드 지급(이메일 모의 발송·외부 지급), D-09 일괄 입력·CSV·미지급 필터·재발송, D-10 후원자 리워드 조회(데이터 제공, 화면은 B의 내 후원) |
 | 프론트 화면 | `/manage/projects/:projectId/rewards` 리워드 지급(UI-08), `/manage/projects/:projectId/settlement` 펀딩 결과·정산·출시(UI-09, 출시는 A의 API 호출), `/admin/operations`·`/admin/operations/projects/:projectId` 운영(UI-10), `/admin/integrity` 정합성 |
 | 공통 제공물 | `RefundService`(최우선), 마감·환불·정산 스케줄러, `FaultInjector`, `MockMailSender`, **시연 데이터 로더**(13장 시연·E2E의 전제), 백업 스크립트 |
@@ -1708,7 +1708,7 @@ find /backup -name 'launch_*.dump' -mtime +14 -delete     # 14일 보관
 | **`TS08_환불1건오류_재실행`** | 3건 중 1건 고장 → DONE 2·FAILED 1, job PARTIAL_FAIL → 재실행 → DONE 3, 환불 총액 = confirmed, 등록비 반환 없음 |
 | **`TS09_같은환불_동시실행`** | `Concurrency.run(2)` → 잔액 1회 증가, transfer(REFUND) 1 |
 | `D08_성공전_지급불가` | ONGOING·FAILED에서 409 REWARD_NOT_ALLOWED |
-| **`TS10_일괄입력_2회`** | 미지급 5명 + 코드 5개 → (assigned,skipped,leftoverCodes)=(5,0,0) / 새 작업으로 다시 5개 → (0,5,5). 같은 키 네트워크 재전송은 최초 (5,0,0)를 반환하고 추가 지급/로그 0건인 별도 테스트로 구분. 요청 키 계약은 A/C 협의 대기 |
+| **`TS10_일괄입력_2회`** | 미지급 5명 + 코드 5개 → (assigned,skipped,leftoverCodes)=(5,0,0) / 새 작업으로 다시 5개 → (0,5,5). 같은 키 네트워크 재전송은 최초 (5,0,0)를 반환하고 추가 지급/로그 0건인 별도 테스트로 구분. 요청 키 계약은 V301/V401 및 q3-implementation.md의 구현을 따른다 |
 | `D09_발송실패_재발송`, `D09_CSV`, `D07_타팀_403` | `+fail` → FAILED·log 1 → 재발송 SENT·log 2 / BOM·헤더·행 수 |
 | API | 모든 엔드포인트 MockMvc 성공 + 대표 오류, 관리자 API는 USER로 403 |
 | 마지막 | IC-1~IC-4 0행 |
@@ -1718,20 +1718,23 @@ find /backup -name 'launch_*.dump' -mtime +14 -delete     # 14일 보관
 
 | 파일 | 쓸 내용 |
 |---|---|
-| `03-1-base-d.md` | 6개 테이블 컬럼 정의표 + DDL, delivery의 pledge_benefit 복합 FK, email_log 복합 PK, `uq_settlement_item_payment` 추가 이유, `ck_settlement_amounts`의 FLOOR 산식 |
+| `03-1-base-d.md` + `10-q3-bulk.md` | 기존 6개 및 Q3 reward_batch 컬럼 정의표 + DDL, delivery의 pledge_benefit 복합 FK, email_log 복합 PK, `uq_settlement_item_payment` 추가 이유, `ck_settlement_amounts`의 FLOOR 산식 |
 | `03-2-derived-d.md` | confirmed_amount(마감 시점 고정), fee/net(지급 당시 감사 기록), job 건수(현황 조회 속도) — 개념 설계서 9.4와 연결 |
 | `03-3-constraints-d.md` | BR-11·12·13·15·17, SIR-04·05·06·08 → 구현 대응표 |
 | `04-1-transactions-d.md` | 마감, 환불 실행, 정산 지급, 운영 조회, 혜택별 후원자, 발송·재발송, 일괄 입력, CSV — 교차표 + 빈도 |
 | `04-3-indexes-d.md` | ix_refund_open·ix_settlement_open(작업 대상만 담는 부분 인덱스), ix_delivery_group_status, ix_job_project_started, ix_project_ongoing_end — 해당 API·배치, EXPLAIN |
-| `04-4-disk-d.md` + **`04-4-total.md`** | 6개 테이블 계산·실측 + A·B·C 값을 받아 19개 테이블·인덱스 합계, 1년·3년 후 예상 |
+| `04-4-disk-d.md` + **`04-4-total.md`** | 기존 D 6개 및 Q3 reward_batch, 전체 20개 테이블·인덱스의 동일 조건 합성 실측과 1년·3년 가정 기반 예상 |
 | `04-5-concurrency-d.md` | 마감 FOR UPDATE와 후원 FOR SHARE 시간축 그림, 환불·정산 잠금 순서와 3중 중복 방지, TS-04·07·08·09 결과 |
 | `05-views-d.md` | 개발팀 뷰(혜택별 후원자, 정산), 관리자 뷰(환불 현황, 정합성)와 API (`V401__d_views.sql`에 `v_refund_progress` 선택) |
 | `07-redundancy-d.md` | confirmed_amount·fee/net·job 건수 저장의 장단점 |
 | `08-operations.md` | 백업·복구 절차와 리허설 결과, 정합성 SQL 4종과 실행 시점, 모니터링 지표(`pg_stat_statements`, 잠금 대기, 실패 환불·정산 건수), **4명의 TS 결과 종합표** |
 
-## D.10 완료 기준 (Definition of Done)
-- [ ] 5일차까지 `RefundService` 머지, 임시 구현 삭제
-- [ ] D-01~D-10 API + 화면(UI-08·UI-09·UI-10 운영·정합성) 완성, 스케줄러 1분 주기 동작
-- [ ] 시연 데이터 로더로 13장 시연을 처음부터 끝까지 진행 가능
-- [ ] D.8 테스트 통과, TS-07·08·09·10 결과 기록
-- [ ] D.9 원고 + 디스크 합계 + 8장 작성 후 A에게 전달
+## D.10 완료 기준 (2026-12-09 대조)
+
+- [x] RefundService main 머지·임시 구현 삭제. 원문의 5일차는 계획 목표이며 실제 일정 준수 여부를 이 체크로 추정하지 않는다.
+- [x] D-01~D-10 API 및 UI-08·09·10, 실제 A/B/C 연동. 마감은 fixedDelay 60초이며 지연 상한 1분을 보장하지 않는다.
+- [x] 실제 서비스 기반 demo 로더로 13장 1~17단계 연속 시연, 실패·스킵 0건 기록.
+- [x] D.8 및 TS-07~10 근거 취합. 테스트별 fixture·실제 브라우저 검증 범위를 분리했다.
+- [x] D.9 원고·디스크 합계·8장 저장소 인계 및 A 통합본 반영. 후속 Q3 확장으로 D 7개/전체 20개 테이블이며 기존 6/19개 설명은 최초 설계 기준이다.
+
+현재 추적표와 최신 추가 검증은 [d-final-handoff.md](development/d-final-handoff.md), [d-execution-plan.md](development/d-execution-plan.md)를 따른다. 이 체크는 관련 이슈를 닫거나 원격 PR을 머지하는 지시가 아니다.

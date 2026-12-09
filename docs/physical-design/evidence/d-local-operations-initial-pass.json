@@ -1,0 +1,193 @@
+{
+  "date": "2026-12-09",
+  "base": "b0acaae7c6db4ff62618fa6d317257bc82fc99fc",
+  "scope": "Dedicated LOCAL Docker, real APIs, restricted app role; not remote deployment, long-term observation or disaster RTO",
+  "checks": [
+    {
+      "name": "app uses restricted runtime role",
+      "details": "launch_app"
+    },
+    {
+      "name": "C role matrix incl reward_batch INSERT and no UPDATE/DELETE",
+      "details": null
+    },
+    {
+      "name": "pre-fix missing reward_batch INSERT reproduced and rolled back",
+      "details": null
+    },
+    {
+      "name": "monitor cannot read member; backup cannot update wallets",
+      "details": null
+    },
+    {
+      "name": "restricted team row lock succeeds without table-wide UPDATE",
+      "details": null
+    },
+    {
+      "name": "actual SQL reward_batch UPDATE denied",
+      "details": null
+    },
+    {
+      "name": "daily midnight Asia/Seoul cron installed",
+      "details": "SHELL=/bin/bash\nPATH=/usr/local/bin:/usr/bin:/bin\n0 0 * * * root flock -n /run/launch-backup.lock python3 /workspace/ops/runtime/job.py backup >> /metrics/cron.log 2>&1\n* * * * * root flock -n /run/launch-monitor.lock python3 /workspace/ops/runtime/job.py monitor >> /metrics/cron.log 2>&1"
+    },
+    {
+      "name": "actual cron-triggered backup succeeded",
+      "details": {
+        "at": "2026-12-09T11:58:01.174724+00:00",
+        "database": "launch",
+        "job": "backup",
+        "ok": true,
+        "archive": "launch_20261209T115801Z_MMHMJj.dump",
+        "bytes": 86395,
+        "elapsed_seconds": 0.065
+      }
+    },
+    {
+      "name": "two scheduled aggregate monitoring samples",
+      "details": {
+        "first": {
+          "at": "2026-12-09T11:58:01.173854+00:00",
+          "database": "launch",
+          "job": "monitor",
+          "ok": true,
+          "metrics": {
+            "server_at": "2026-12-09T20:58:01.198894+09:00",
+            "refund_pending": 0,
+            "refund_failed": 1,
+            "settlement_pending": 0,
+            "settlement_failed": 0,
+            "overdue_projects": 0,
+            "oldest_overdue_seconds": 0,
+            "lock_waiters": 0,
+            "statements_calls": 1727,
+            "statements_total_ms": 162.22875599999998
+          },
+          "backup_age_seconds": 82.09468650817871,
+          "alerts": [
+            "refund_failed"
+          ],
+          "elapsed_seconds": 0.027
+        },
+        "second": {
+          "at": "2026-12-09T11:59:01.270063+00:00",
+          "database": "launch",
+          "job": "monitor",
+          "ok": true,
+          "metrics": {
+            "server_at": "2026-12-09T20:59:01.294004+09:00",
+            "refund_pending": 0,
+            "refund_failed": 1,
+            "settlement_pending": 0,
+            "settlement_failed": 0,
+            "overdue_projects": 0,
+            "oldest_overdue_seconds": 0,
+            "lock_waiters": 0,
+            "statements_calls": 1837,
+            "statements_total_ms": 175.762757
+          },
+          "backup_age_seconds": 60.07058882713318,
+          "alerts": [
+            "refund_failed"
+          ],
+          "elapsed_seconds": 0.026
+        }
+      }
+    },
+    {
+      "name": "actual restricted-account Q3 insert/replay",
+      "details": {
+        "assigned": 3,
+        "skipped": 0,
+        "leftoverCodes": 3
+      }
+    },
+    {
+      "name": "source IC before backup",
+      "details": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "new DB restore + IC",
+      "details": {
+        "seconds": 0.209,
+        "result": "IC-1|0\nIC-2|0\nIC-3|0\nIC-4|0\nRestored and verified: launch_restore_70172cff. Application remains unchanged."
+      }
+    },
+    {
+      "name": "reapply owner/app/backup/monitor roles; wallets/refunds/request results preserved",
+      "details": null
+    },
+    {
+      "name": "restored app switched and same-key Q3 result replayed",
+      "details": {
+        "target": "launch_restore_70172cff",
+        "result": {
+          "assigned": 3,
+          "skipped": 0,
+          "leftoverCodes": 3
+        }
+      }
+    },
+    {
+      "name": "new financial write through restricted restored app",
+      "details": null
+    },
+    {
+      "name": "restored IC after new write",
+      "details": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "source database unchanged by restored-app operations",
+      "details": null
+    },
+    {
+      "name": "restored monitoring",
+      "details": {
+        "at": "2026-12-09T11:59:12.109086+00:00",
+        "database": "launch_restore_70172cff",
+        "job": "monitor",
+        "ok": true,
+        "metrics": {
+          "server_at": "2026-12-09T20:59:12.126439+09:00",
+          "refund_pending": 0,
+          "refund_failed": 1,
+          "settlement_pending": 0,
+          "settlement_failed": 0,
+          "overdue_projects": 0,
+          "oldest_overdue_seconds": 0,
+          "lock_waiters": 0,
+          "statements_calls": 357,
+          "statements_total_ms": 80.999028
+        },
+        "backup_age_seconds": 7.796332836151123,
+        "alerts": [
+          "refund_failed"
+        ],
+        "elapsed_seconds": 0.02
+      }
+    },
+    {
+      "name": "restored backup",
+      "details": {
+        "at": "2026-12-09T11:59:12.194857+00:00",
+        "database": "launch_restore_70172cff",
+        "job": "backup",
+        "ok": true,
+        "archive": "launch_20261209T115912Z_WCf4GN.dump",
+        "bytes": 87214,
+        "elapsed_seconds": 0.058
+      }
+    }
+  ],
+  "result": "passed"
+}

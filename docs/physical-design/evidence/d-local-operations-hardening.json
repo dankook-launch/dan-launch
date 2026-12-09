@@ -1,0 +1,49 @@
+{
+  "db_mounts": [
+    "/workspace/ops",
+    "/workspace/backend/src/main/resources/settle",
+    "/backup",
+    "/var/lib/postgresql/data"
+  ],
+  "jobs_mounts": [
+    "/metrics",
+    "/var/lib/postgresql/data",
+    "/workspace/ops",
+    "/config/backup.pgpass",
+    "/config/monitor.pgpass",
+    "/backup"
+  ],
+  "backup": {
+    "at": "2026-12-09T12:02:34.934825+00:00",
+    "database": "launch_restore_70172cff",
+    "job": "backup",
+    "ok": true,
+    "archive": "launch_20261209T120234Z_iyYoOm.dump",
+    "bytes": 87214,
+    "elapsed_seconds": 0.072
+  },
+  "monitor": {
+    "at": "2026-12-09T12:02:35.064655+00:00",
+    "database": "launch_restore_70172cff",
+    "job": "monitor",
+    "ok": true,
+    "metrics": {
+      "server_at": "2026-12-09T21:02:35.08141+09:00",
+      "refund_pending": 0,
+      "refund_failed": 1,
+      "settlement_pending": 0,
+      "settlement_failed": 0,
+      "overdue_projects": 0,
+      "oldest_overdue_seconds": 0,
+      "lock_waiters": 0,
+      "statements_calls": 635,
+      "statements_total_ms": 115.27323100000004
+    },
+    "backup_age_seconds": 0.09403347969055176,
+    "alerts": [
+      "refund_failed"
+    ],
+    "elapsed_seconds": 0.019
+  },
+  "result": "passed"
+}
