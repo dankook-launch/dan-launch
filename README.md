@@ -46,11 +46,28 @@ flowchart LR
 
 요구사항에서 물리 설계까지 단계별로 진행했고, 각 단계의 결과를 다음 단계로 이어 갔습니다.
 
-| 단계 | 주요 결정 | 결과 |
-|---|---|---|
-| 개념 설계 | 네 영역의 뷰를 설계한 뒤 하나로 통합 | 엔터티 17개, 서브클래스 1개, 관계 31개 |
-| 논리 설계 | 약한 엔터티와 관계를 릴레이션으로 변환, 중복 요청을 막는 `request_key` 추가 | 릴레이션 19개 |
-| 물리 설계 | 자료형, 인덱스, 트리거 적용, 일괄 지급 결과를 남기는 `reward_batch` 추가 | 테이블 20개, 뷰 2개 |
+<table>
+  <tr>
+    <th nowrap>단계</th>
+    <th nowrap>주요 결정</th>
+    <th nowrap>결과</th>
+  </tr>
+  <tr>
+    <td nowrap>개념 설계</td>
+    <td>네 영역의 뷰를 설계한 뒤 하나로 통합</td>
+    <td>엔터티 17개, 서브클래스 1개, 관계 31개</td>
+  </tr>
+  <tr>
+    <td nowrap>논리 설계</td>
+    <td>약한 엔터티와 관계를 릴레이션으로 변환, 중복 요청을 막는 <code>request_key</code> 추가</td>
+    <td>릴레이션 19개</td>
+  </tr>
+  <tr>
+    <td nowrap>물리 설계</td>
+    <td>자료형, 인덱스, 트리거 적용, 일괄 지급 결과를 남기는 <code>reward_batch</code> 추가</td>
+    <td>테이블 20개, 뷰 2개</td>
+  </tr>
+</table>
 
 ### 1. 개념적 스키마
 
@@ -494,12 +511,38 @@ dan-launch/
 
 기능별로 나누어 각자 DB, API, 화면까지 맡았습니다.
 
-| 역할 | 이름 | 담당 기능 | 담당 테이블 |
-|---|---|---|---|
-| A | [박세웅](https://github.com/sewoong02) | 회원, 개발팀, 프로젝트, 심사, 프론트엔드 공통 구조 | member, team, team_member, project, review, notice |
-| B | [강동규](https://github.com/donggyu-kang) | 혜택, 프로젝트 탐색, 후원과 취소 | benefit, pledge, pledge_benefit |
-| C | [문형주](https://github.com/moon4528) | 지갑, 결제, 원장, CI와 배포 | wallet, payment, transfer, request_key |
-| D | [정유찬](https://github.com/uchanni) | 마감, 환불, 정산, 리워드 | job, refund, settlement, settlement_item, delivery, email_log, reward_batch |
+<table>
+  <tr>
+    <th nowrap>역할</th>
+    <th nowrap>이름</th>
+    <th nowrap>담당 기능</th>
+    <th nowrap>담당 테이블</th>
+  </tr>
+  <tr>
+    <td nowrap align="center">A</td>
+    <td nowrap><a href="https://github.com/sewoong02">박세웅</a></td>
+    <td>회원, 개발팀, 프로젝트, 심사, 프론트엔드 공통 구조</td>
+    <td>member, team, team_member, project, review, notice</td>
+  </tr>
+  <tr>
+    <td nowrap align="center">B</td>
+    <td nowrap><a href="https://github.com/donggyu-kang">강동규</a></td>
+    <td>혜택, 프로젝트 탐색, 후원과 취소</td>
+    <td>benefit, pledge, pledge_benefit</td>
+  </tr>
+  <tr>
+    <td nowrap align="center">C</td>
+    <td nowrap><a href="https://github.com/moon4528">문형주</a></td>
+    <td>지갑, 결제, 원장, CI와 배포</td>
+    <td>wallet, payment, transfer, request_key</td>
+  </tr>
+  <tr>
+    <td nowrap align="center">D</td>
+    <td nowrap><a href="https://github.com/uchanni">정유찬</a></td>
+    <td>마감, 환불, 정산, 리워드</td>
+    <td>job, refund, settlement, settlement_item, delivery, email_log, reward_batch</td>
+  </tr>
+</table>
 
 ## 문서
 
